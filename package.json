@@ -7,5 +7,8 @@
     "deploy": "wrangler deploy",
     "dev": "cd app && npm run dev",
     "preview": "cd app && npm run preview"
+  },
+  "devDependencies": {
+    "wrangler": "^4.157.0"
   }
 }

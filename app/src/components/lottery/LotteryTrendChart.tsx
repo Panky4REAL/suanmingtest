@@ -14,7 +14,6 @@ import {
   calculateStats,
   calculateFeatures,
   syncRealtimeLottery,
-  simulateNewDraw,
   saveCustomDraw,
   resetLotteryDraws,
   type RealtimeSyncResult,
@@ -37,10 +36,24 @@ export function LotteryTrendChart() {
   // 动态响应式开奖数据状态 (与 localStorage 及实时同步器双向绑定)
   const [draws, setDraws] = useState<LotteryDraw[]>(() => getLotteryDraws(activeType, periodCount))
 
-  // 当彩种或期数改变时，重新加载数据
+  // 当彩种或期数改变时，重新加载数据并自动联网核验更新
   useEffect(() => {
     setDraws(getLotteryDraws(activeType, periodCount))
-    setSyncResult(null)
+    let cancelled = false
+    syncRealtimeLottery(activeType)
+      .then((res) => {
+        if (!cancelled) {
+          setLastSyncTime(res.timestamp)
+          setSyncResult(res)
+          setDraws(res.updatedDraws.slice(0, periodCount))
+        }
+      })
+      .catch((err) => {
+        console.warn('自动核验官方开奖失败:', err)
+      })
+    return () => {
+      cancelled = true
+    }
   }, [activeType, periodCount])
 
   const cfg = LOTTERY_CONFIGS[activeType]
@@ -56,21 +69,6 @@ export function LotteryTrendChart() {
       setDraws(res.updatedDraws.slice(0, periodCount))
     } catch (err) {
       console.error('实时同步失败:', err)
-    } finally {
-      setIsRefreshing(false)
-    }
-  }
-
-  // 专供用户一键测试同步新一期真实摇奖入库 (功能验收必测)
-  const handleSimulateDraw = async () => {
-    setIsRefreshing(true)
-    try {
-      const res = await simulateNewDraw(activeType)
-      setLastSyncTime(res.timestamp)
-      setSyncResult(res)
-      setDraws(res.updatedDraws.slice(0, periodCount))
-    } catch (err) {
-      console.error('测试同步失败:', err)
     } finally {
       setIsRefreshing(false)
     }
@@ -430,20 +428,10 @@ export function LotteryTrendChart() {
               onClick={handleRefresh}
               disabled={isRefreshing}
               className="px-3.5 py-1.5 rounded-xl bg-white border border-[#176f63]/40 text-[#176f63] font-serif font-bold hover:bg-[#176f63] hover:text-white transition-all flex items-center gap-1.5 shadow-2xs disabled:opacity-50 cursor-pointer"
-              title="核对国家官方开奖日历与最新开奖公告"
+              title="联网核对国家官方开奖日历与最新开奖公告"
             >
               <span className={`inline-block ${isRefreshing ? 'animate-spin' : ''}`}>🔄</span>
               <span>{isRefreshing ? '正在同步官方开奖...' : '检查实时开奖'}</span>
-            </button>
-
-            <button
-              onClick={handleSimulateDraw}
-              disabled={isRefreshing}
-              className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 text-white font-serif font-bold hover:from-emerald-700 hover:to-teal-800 transition-all flex items-center gap-1.5 shadow-2xs disabled:opacity-50 cursor-pointer"
-              title="模拟官方真实摇奖并立即同步写入走势大表（供功能测试与即刻验收）"
-            >
-              <span>⚡️</span>
-              <span>测试同步新期</span>
             </button>
 
             <button
@@ -489,17 +477,6 @@ export function LotteryTrendChart() {
               <p className="text-emerald-800 leading-relaxed">
                 {syncResult.syncMessage} 官方开奖周期：{syncResult.drawScheduleText}。
               </p>
-              {!syncResult.hasNewDraws && (
-                <div className="pt-1 flex items-center gap-2">
-                  <span className="text-[11px] text-[#6d8980]">想立即测试摇奖与走势图联动？</span>
-                  <button
-                    onClick={handleSimulateDraw}
-                    className="px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white font-mono text-[11px] font-bold hover:bg-emerald-700 transition-colors cursor-pointer shadow-2xs"
-                  >
-                    ⚡️ 立即测试同步摇出新一期
-                  </button>
-                </div>
-              )}
             </div>
           </div>
         )}
