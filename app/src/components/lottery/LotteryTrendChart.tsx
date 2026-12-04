@@ -372,16 +372,16 @@ export function LotteryTrendChart() {
   return (
     <div className="space-y-6">
       {/* 顶部彩种导航切换 */}
-      <div className="bg-white/90 backdrop-blur-md rounded-3xl border border-[#dcd3c1] p-4 sm:p-6 shadow-xs">
+      <div className="song-card p-5 sm:p-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               <span className="xuanji-seal text-xs">{cfg.category}</span>
-              <h2 className="text-xl sm:text-2xl font-bold font-serif-sc text-[#1e2f34]">
+              <h2 className="text-xl sm:text-2xl font-bold font-serif-sc text-[#142321]">
                 {cfg.fullName} · 走势图鉴
               </h2>
             </div>
-            <p className="text-xs text-[#6d8980] mt-1 font-serif">
+            <p className="text-xs text-[#60726f] mt-1 font-serif">
               {cfg.desc} ｜ 开奖时辰：{cfg.drawDays}
             </p>
           </div>
@@ -396,10 +396,10 @@ export function LotteryTrendChart() {
                   key={key}
                   onClick={() => setActiveType(key)}
                   className={`
-                    px-3.5 py-1.5 rounded-xl text-xs font-serif-sc font-bold transition-all
+                    px-3.5 py-1.5 rounded-xl text-xs font-serif-sc font-bold transition-all cursor-pointer
                     ${isSelected
-                      ? 'bg-[#176f63] text-white shadow-xs'
-                      : 'bg-[#f4eddf] text-[#55736b] hover:bg-white hover:text-[#176f63] border border-[#dcd3c1]'
+                      ? 'bg-[#155a50] text-white shadow-xs'
+                      : 'bg-[#f3ecdf] text-[#4e615e] hover:bg-white hover:text-[#155a50] border border-[#142321]/10'
                     }
                   `}
                 >
@@ -412,13 +412,13 @@ export function LotteryTrendChart() {
         </div>
 
         {/* 实时开奖同步状态条 */}
-        <div className="mt-4 p-3.5 rounded-2xl bg-[#176f63]/8 border border-[#176f63]/25 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
+        <div className="mt-4 p-3.5 rounded-2xl bg-[#155a50]/6 border border-[#155a50]/20 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-            <span className="font-serif text-[#24453f] font-semibold">
+            <span className="inline-block w-2 h-2 rounded-full bg-emerald-600 animate-pulse shrink-0" />
+            <span className="font-serif text-[#142321] font-semibold">
               官方真实开奖：已核对同步国家体彩/福彩官方公告
             </span>
-            <span className="text-[#6d8980] font-mono text-[11px]">
+            <span className="text-[#60726f] font-mono tnum text-[11px]">
               (核验时间: {lastSyncTime})
             </span>
           </div>
@@ -427,28 +427,30 @@ export function LotteryTrendChart() {
             <button
               onClick={handleRefresh}
               disabled={isRefreshing}
-              className="px-3.5 py-1.5 rounded-xl bg-white border border-[#176f63]/40 text-[#176f63] font-serif font-bold hover:bg-[#176f63] hover:text-white transition-all flex items-center gap-1.5 shadow-2xs disabled:opacity-50 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-xl bg-white border border-[#155a50]/35 text-[#155a50] font-serif-sc font-bold hover:bg-[#155a50] hover:text-white transition-all flex items-center gap-1.5 shadow-2xs disabled:opacity-50 cursor-pointer"
               title="联网核对国家官方开奖日历与最新开奖公告"
             >
-              <span className={`inline-block ${isRefreshing ? 'animate-spin' : ''}`}>🔄</span>
+              <svg className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                <path d="M21 3v6h-6" />
+              </svg>
               <span>{isRefreshing ? '正在同步官方开奖...' : '检查实时开奖'}</span>
             </button>
 
             <button
               onClick={handleOpenCalibrate}
-              className="px-3 py-1.5 rounded-xl bg-[#faf6ee] border border-[#c58a28]/40 text-[#8A5B21] font-serif font-bold hover:bg-[#c58a28] hover:text-white transition-colors flex items-center gap-1.5 shadow-2xs cursor-pointer text-xs"
+              className="px-3 py-1.5 rounded-xl bg-[#f7eedb] border border-[#b88228]/35 text-[#7d5318] font-serif-sc font-bold hover:bg-[#b88228] hover:text-white transition-colors flex items-center gap-1.5 shadow-2xs cursor-pointer text-xs"
               title="手动录入指定期号的开奖号码"
             >
-              <span>✏️</span>
               <span>校准/录入</span>
             </button>
 
             <button
               onClick={handleResetBaseline}
-              className="px-2.5 py-1.5 rounded-xl bg-white/80 border border-gray-300 text-gray-600 hover:text-red-700 hover:border-red-300 hover:bg-red-50 text-[11px] font-serif transition-colors cursor-pointer"
+              className="px-2.5 py-1.5 rounded-xl bg-white/85 border border-[#142321]/12 text-[#4e615e] hover:text-[#b83b2b] hover:border-[#b83b2b]/40 hover:bg-[#b83b2b]/6 text-[11px] font-serif transition-colors cursor-pointer"
               title="清除本地录入与测试期次，还原为官方标准真期"
             >
-              <span>↩ 恢复官方数据</span>
+              <span>↺ 恢复官方数据</span>
             </button>
           </div>
         </div>
@@ -483,20 +485,20 @@ export function LotteryTrendChart() {
 
         {/* 最新一期开奖横幅 */}
         {latestDraw && (
-          <div className="mt-4 p-4 rounded-2xl bg-gradient-to-r from-[#f7f2e7] via-[#fffdf9] to-[#f4ece1] border border-[#dcd3c1] flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-[#c58a28]/15 border border-[#c58a28]/30 flex flex-col items-center justify-center shrink-0">
-                <span className="text-[9px] text-[#8A5B21] font-serif">最新期</span>
-                <span className="font-mono text-xs font-bold text-[#8A5B21]">
+          <div className="mt-4 p-4 song-well flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              <div className="w-12 h-12 rounded-2xl bg-[#f7eedb] border border-[#b88228]/35 flex flex-col items-center justify-center shrink-0 shadow-2xs">
+                <span className="text-[9px] text-[#7d5318] font-serif">最新期</span>
+                <span className="font-mono tnum text-xs font-bold text-[#7d5318]">
                   {latestDraw.issue.slice(-3)}
                 </span>
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold font-serif-sc text-[#1e2f34]">
+                  <span className="text-sm font-bold font-serif-sc text-[#142321] tnum">
                     第 {latestDraw.issue} 期
                   </span>
-                  <span className="text-xs text-[#879397] font-mono">
+                  <span className="text-xs text-[#60726f] font-mono tnum">
                     {latestDraw.date} 开奖
                   </span>
                 </div>
@@ -505,7 +507,7 @@ export function LotteryTrendChart() {
                   {latestDraw.reds.map((ball, idx) => (
                     <span
                       key={idx}
-                      className="w-7 h-7 rounded-full bg-gradient-to-br from-[#f25c4e] to-[#d93829] text-white font-mono font-bold text-xs flex items-center justify-center shadow-xs border border-white/50"
+                      className="w-8 h-8 rounded-full ball-red-3d text-white font-mono tnum font-bold text-xs flex items-center justify-center border border-white/40"
                     >
                       {formatBall(ball)}
                     </span>
@@ -514,7 +516,7 @@ export function LotteryTrendChart() {
                   {latestDraw.blues.map((ball, idx) => (
                     <span
                       key={idx}
-                      className="w-7 h-7 rounded-full bg-gradient-to-br from-[#3b87d9] to-[#1a68b5] text-white font-mono font-bold text-xs flex items-center justify-center shadow-xs border border-white/50"
+                      className="w-8 h-8 rounded-full ball-blue-3d text-white font-mono tnum font-bold text-xs flex items-center justify-center border border-white/40"
                     >
                       {formatBall(ball)}
                     </span>
@@ -524,9 +526,9 @@ export function LotteryTrendChart() {
             </div>
 
             {latestDraw.poolPrize && (
-              <div className="text-left sm:text-right border-t sm:border-t-0 pt-2 sm:pt-0 border-[#dcd3c1]/60">
-                <span className="text-[10px] text-[#879397] font-serif block">奖池累积</span>
-                <span className="font-mono text-base font-black text-[#d93829]">
+              <div className="text-left sm:text-right border-t sm:border-t-0 pt-2 sm:pt-0 border-[#142321]/10">
+                <span className="text-[10px] text-[#60726f] font-serif block">奖池累积</span>
+                <span className="font-mono tnum text-base font-black text-[#b83b2b]">
                   {latestDraw.poolPrize}
                 </span>
               </div>
@@ -536,57 +538,57 @@ export function LotteryTrendChart() {
       </div>
 
       {/* 视图模式与期数切换工具条 */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#dcd3c1] pb-2">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#142321]/10 pb-2.5">
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setViewMode('five_hundred')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold font-serif-sc transition-all ${
+            className={`px-4 py-2 rounded-xl text-xs font-bold font-serif-sc transition-all cursor-pointer ${
               viewMode === 'five_hundred'
-                ? 'bg-[#176f63] text-white shadow-xs'
-                : 'bg-white/70 text-[#55736b] hover:bg-white'
+                ? 'bg-[#155a50] text-white shadow-xs'
+                : 'bg-[#fcfbf7] text-[#4e615e] border border-[#142321]/10 hover:bg-white hover:text-[#155a50]'
             }`}
           >
-            🏆 全维分位走势大表
+            全维分位走势大表
           </button>
           <button
             onClick={() => setViewMode('hotcold')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold font-serif-sc transition-all ${
+            className={`px-4 py-2 rounded-xl text-xs font-bold font-serif-sc transition-all cursor-pointer ${
               viewMode === 'hotcold'
-                ? 'bg-[#176f63] text-white shadow-xs'
-                : 'bg-white/70 text-[#55736b] hover:bg-white'
+                ? 'bg-[#155a50] text-white shadow-xs'
+                : 'bg-[#fcfbf7] text-[#4e615e] border border-[#142321]/10 hover:bg-white hover:text-[#155a50]'
             }`}
           >
-            🔥 号码冷热与遗漏
+            号码冷热与遗漏
           </button>
           <button
             onClick={() => setViewMode('indicators')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold font-serif-sc transition-all ${
+            className={`px-4 py-2 rounded-xl text-xs font-bold font-serif-sc transition-all cursor-pointer ${
               viewMode === 'indicators'
-                ? 'bg-[#176f63] text-white shadow-xs'
-                : 'bg-white/70 text-[#55736b] hover:bg-white'
+                ? 'bg-[#155a50] text-white shadow-xs'
+                : 'bg-[#fcfbf7] text-[#4e615e] border border-[#142321]/10 hover:bg-white hover:text-[#155a50]'
             }`}
           >
-            📈 和值/奇偶/大小指标
+            和值 / 奇偶 / 大小指标
           </button>
         </div>
 
         {/* 期数切换 30/50/100 期 */}
         <div className="flex items-center gap-1.5 self-end sm:self-auto text-xs font-serif">
-          <span className="text-[#879397] mr-1">统计范围:</span>
+          <span className="text-[#82918e] mr-1">统计范围:</span>
           {[30, 50, 100].map((cnt) => (
             <button
               key={cnt}
               onClick={() => setPeriodCount(cnt)}
-              className={`px-2.5 py-1 rounded-lg font-mono text-xs transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 rounded-lg font-mono tnum text-xs transition-colors cursor-pointer ${
                 periodCount === cnt
-                  ? 'bg-[#176f63] text-white font-bold shadow-xs'
-                  : 'bg-white text-[#55736b] border border-[#dcd3c1] hover:bg-white/80'
+                  ? 'bg-[#155a50] text-white font-bold shadow-xs'
+                  : 'bg-[#fcfbf7] text-[#4e615e] border border-[#142321]/10 hover:bg-white'
               }`}
             >
               近{cnt}期
             </button>
           ))}
-          <span className="text-[#176f63] font-mono text-[11px] font-bold ml-1">
+          <span className="text-[#155a50] font-mono tnum text-[11px] font-bold ml-1">
             (共{draws.length}期)
           </span>
         </div>
@@ -606,23 +608,23 @@ export function LotteryTrendChart() {
       {viewMode === 'hotcold' && (
         <div className="space-y-6">
           {/* 红球/位选冷热 */}
-          <div className="bg-white/95 rounded-3xl border border-[#dcd3c1] p-5 shadow-xs">
-            <div className="flex items-center justify-between pb-3 border-b border-[#dcd3c1]/70 mb-4">
+          <div className="song-card p-5">
+            <div className="flex items-center justify-between pb-3 border-b border-[#142321]/10 mb-4">
               <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-[#d93829]" />
-                <h3 className="font-serif-sc font-bold text-sm text-[#1e2f34]">
+                <span className="w-3 h-3 rounded-full bg-[#b83b2b]" />
+                <h3 className="font-serif-sc font-bold text-sm text-[#142321]">
                   {cfg.isPositionDigits ? '各数字' : '红球/前区'} 冷热频次与当前遗漏 (近{draws.length}期)
                 </h3>
               </div>
               <div className="flex items-center gap-2 text-xs font-serif">
-                <span className="px-2 py-0.5 rounded bg-[#d93829]/15 text-[#d93829] font-bold">
-                  🔥 热码
+                <span className="px-2 py-0.5 rounded bg-[#b83b2b]/12 text-[#b83b2b] font-bold">
+                  热码
                 </span>
-                <span className="px-2 py-0.5 rounded bg-[#c58a28]/15 text-[#8A5B21]">
-                  ⛅ 温码
+                <span className="px-2 py-0.5 rounded bg-[#b88228]/14 text-[#7d5318]">
+                  温码
                 </span>
-                <span className="px-2 py-0.5 rounded bg-[#52666a]/15 text-[#52666a]">
-                  ❄️ 冷码
+                <span className="px-2 py-0.5 rounded bg-[#4e615e]/14 text-[#4e615e]">
+                  冷码
                 </span>
               </div>
             </div>
@@ -634,21 +636,21 @@ export function LotteryTrendChart() {
                   className={`
                     p-2.5 rounded-2xl border text-center transition-all
                     ${st.heat === 'hot'
-                      ? 'bg-[#d93829]/5 border-[#d93829]/30 hover:border-[#d93829]'
+                      ? 'bg-[#b83b2b]/5 border-[#b83b2b]/30 hover:border-[#b83b2b]'
                       : st.heat === 'cold'
-                      ? 'bg-[#f4eddf]/40 border-[#dcd3c1] hover:border-[#52666a]'
-                      : 'bg-white border-[#dcd3c1] hover:border-[#c58a28]'
+                      ? 'bg-[#efe8da]/50 border-[#142321]/10 hover:border-[#4e615e]'
+                      : 'bg-[#fcfbf7] border-[#142321]/10 hover:border-[#b88228]'
                     }
                   `}
                 >
-                  <div className="w-7 h-7 mx-auto rounded-full bg-[#d93829] text-white font-mono font-bold text-xs flex items-center justify-center shadow-2xs mb-1.5">
+                  <div className="w-7 h-7 mx-auto rounded-full ball-red-3d text-white font-mono tnum font-bold text-xs flex items-center justify-center mb-1.5">
                     {formatBall(st.num)}
                   </div>
-                  <div className="text-[11px] font-mono text-[#1e2f34]">
+                  <div className="text-[11px] font-mono tnum text-[#142321]">
                     出 <span className="font-bold">{st.freq}</span> 次
                   </div>
-                  <div className="text-[10px] font-mono text-[#879397] mt-0.5">
-                    遗漏 <span className="font-bold text-[#8A5B21]">{st.omission}</span> 期
+                  <div className="text-[10px] font-mono tnum text-[#60726f] mt-0.5">
+                    遗漏 <span className="font-bold text-[#7d5318]">{st.omission}</span> 期
                   </div>
                 </div>
               ))}
@@ -657,11 +659,11 @@ export function LotteryTrendChart() {
 
           {/* 蓝球冷热 (若有) */}
           {blueStats.length > 0 && (
-            <div className="bg-white/95 rounded-3xl border border-[#dcd3c1] p-5 shadow-xs">
-              <div className="flex items-center justify-between pb-3 border-b border-[#dcd3c1]/70 mb-4">
+            <div className="song-card p-5">
+              <div className="flex items-center justify-between pb-3 border-b border-[#142321]/10 mb-4">
                 <div className="flex items-center gap-2">
                   <span className="w-3 h-3 rounded-full bg-[#1a68b5]" />
-                  <h3 className="font-serif-sc font-bold text-sm text-[#1e2f34]">
+                  <h3 className="font-serif-sc font-bold text-sm text-[#142321]">
                     蓝球/后区 冷热频次与当前遗漏
                   </h3>
                 </div>
@@ -671,15 +673,15 @@ export function LotteryTrendChart() {
                 {blueStats.map((st) => (
                   <div
                     key={st.num}
-                    className="p-2 rounded-2xl border border-[#dcd3c1] bg-white text-center hover:border-[#1a68b5] transition-all"
+                    className="p-2 rounded-2xl border border-[#142321]/10 bg-[#fcfbf7] text-center hover:border-[#1a68b5] transition-all"
                   >
-                    <div className="w-6 h-6 mx-auto rounded-full bg-[#1a68b5] text-white font-mono font-bold text-xs flex items-center justify-center shadow-2xs mb-1">
+                    <div className="w-6 h-6 mx-auto rounded-full ball-blue-3d text-white font-mono tnum font-bold text-xs flex items-center justify-center mb-1">
                       {formatBall(st.num)}
                     </div>
-                    <div className="text-[10px] font-mono text-[#1e2f34]">
+                    <div className="text-[10px] font-mono tnum text-[#142321]">
                       出 <span className="font-bold">{st.freq}</span> 次
                     </div>
-                    <div className="text-[10px] font-mono text-[#879397]">
+                    <div className="text-[10px] font-mono tnum text-[#60726f]">
                       漏 <span className="font-bold text-[#1a68b5]">{st.omission}</span>
                     </div>
                   </div>
@@ -693,11 +695,11 @@ export function LotteryTrendChart() {
       {/* 3. 和值与奇偶指标图 */}
       {viewMode === 'indicators' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white/95 rounded-3xl border border-[#dcd3c1] p-5 shadow-xs">
-            <h3 className="font-serif-sc font-bold text-sm text-[#1e2f34] mb-2">
+          <div className="song-card p-5">
+            <h3 className="font-serif-sc font-bold text-sm text-[#142321] mb-2">
               ❖ 和值与跨度起伏趋势 (近{draws.length}期)
             </h3>
-            <p className="text-xs text-[#879397] font-serif mb-4">
+            <p className="text-xs text-[#60726f] font-serif mb-4">
               反映号码整体重心的冷热位移（红线为和值走势，绿虚线为跨度）
             </p>
             <div className="h-64 sm:h-72 w-full">
@@ -705,11 +707,11 @@ export function LotteryTrendChart() {
             </div>
           </div>
 
-          <div className="bg-white/95 rounded-3xl border border-[#dcd3c1] p-5 shadow-xs">
-            <h3 className="font-serif-sc font-bold text-sm text-[#1e2f34] mb-2">
+          <div className="song-card p-5">
+            <h3 className="font-serif-sc font-bold text-sm text-[#142321] mb-2">
               ❖ 奇偶与大小比柱状分布
             </h3>
-            <p className="text-xs text-[#879397] font-serif mb-4">
+            <p className="text-xs text-[#60726f] font-serif mb-4">
               分析号码阴阳平衡与高低位区间共振规律
             </p>
             <div className="h-64 sm:h-72 w-full">

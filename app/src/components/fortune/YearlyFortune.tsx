@@ -1,9 +1,10 @@
 /* ============================================================
-   年度运势组件
-   基于流年盘分析当年运势
+   玄机 · 流年岁君天象卷轴与年度详批 (YearlyFortune)
+   - 即时演算所选年份的岁次干支、流年命宫叠宫、大限与流年四化星曜
+   - 彻底统一宋韵澄心宣纸明丽排版，提供 AI 深度流年详批阅读卷轴
    ============================================================ */
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useMemo } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { useChartStore, useSettingsStore, useContentCacheStore } from '@/stores'
@@ -18,8 +19,10 @@ import { Button, Select } from '@/components/ui'
 const currentYear = new Date().getFullYear()
 const YEAR_OPTIONS = Array.from({ length: 10 }, (_, i) => ({
   value: currentYear - 5 + i,
-  label: `${currentYear - 5 + i}年`,
+  label: `${currentYear - 5 + i} 年`,
 }))
+
+const MUTAGEN_LABELS = ['化禄', '化权', '化科', '化忌'] as const
 
 /* ------------------------------------------------------------
    运势提示词
@@ -62,46 +65,53 @@ const FORTUNE_PROMPT = `# Role
 *注：流年运势受多方因素影响，分析仅供参考，切勿执着。*`
 
 /* ------------------------------------------------------------
-   Markdown 自定义样式组件
+   宋韵宣纸 Markdown 样式组件
    ------------------------------------------------------------ */
 
 const MarkdownComponents = {
   h1: ({ children }: { children?: React.ReactNode }) => (
-    <h1 className="text-2xl font-bold text-gold mt-6 mb-3 first:mt-0">{children}</h1>
+    <h1 className="text-2xl font-bold font-serif-sc text-[#142321] mt-6 mb-4 pb-2 border-b border-[#142321]/12 first:mt-0">
+      {children}
+    </h1>
   ),
   h2: ({ children }: { children?: React.ReactNode }) => (
-    <h2 className="text-xl font-semibold text-gold/90 mt-5 mb-2">{children}</h2>
+    <h2 className="text-xl font-bold font-serif-sc text-[#155a50] mt-6 mb-3 pb-1.5 border-b border-[#155a50]/15 first:mt-0">
+      {children}
+    </h2>
   ),
   h3: ({ children }: { children?: React.ReactNode }) => (
-    <h3 className="text-lg font-medium text-star-light mt-4 mb-2">{children}</h3>
+    <h3 className="text-base sm:text-lg font-bold font-serif-sc text-[#7d5318] mt-5 mb-2.5 flex items-center gap-2">
+      <span className="w-1.5 h-4 rounded-full bg-[#b88228] inline-block" />
+      <span>{children}</span>
+    </h3>
   ),
   p: ({ children }: { children?: React.ReactNode }) => (
-    <p className="mb-3 leading-relaxed">{children}</p>
+    <p className="mb-3.5 text-[#142321] leading-8 font-serif">{children}</p>
   ),
   strong: ({ children }: { children?: React.ReactNode }) => (
-    <strong className="text-gold font-semibold">{children}</strong>
+    <strong className="text-[#155a50] font-serif-sc font-bold">{children}</strong>
   ),
   ul: ({ children }: { children?: React.ReactNode }) => (
-    <ul className="list-none space-y-1.5 mb-3 pl-4">{children}</ul>
+    <ul className="list-none space-y-2 mb-4 pl-1">{children}</ul>
   ),
   ol: ({ children }: { children?: React.ReactNode }) => (
-    <ol className="list-decimal list-inside space-y-1.5 mb-3 pl-2">{children}</ol>
+    <ol className="list-decimal list-inside space-y-2 mb-4 pl-2 text-[#142321] font-serif">{children}</ol>
   ),
   li: ({ children }: { children?: React.ReactNode }) => (
-    <li className="relative pl-4 before:content-['◆'] before:absolute before:left-0 before:text-star/60 before:text-xs">
+    <li className="relative pl-5 text-[#2d3e3b] leading-7 font-serif before:content-['◆'] before:absolute before:left-0 before:top-0.5 before:text-[#b88228] before:text-[10px]">
       {children}
     </li>
   ),
   blockquote: ({ children }: { children?: React.ReactNode }) => (
-    <blockquote className="border-l-2 border-gold/40 pl-4 my-3 italic text-text-secondary">
+    <blockquote className="border-l-[3px] border-[#b88228] bg-[#f3ecdf]/70 rounded-r-xl px-4 py-3 my-4 text-[#4e615e] font-serif">
       {children}
     </blockquote>
   ),
   hr: () => (
-    <hr className="my-6 border-0 h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent" />
+    <hr className="my-6 border-0 h-px bg-gradient-to-r from-transparent via-[#b88228]/35 to-transparent" />
   ),
   em: ({ children }: { children?: React.ReactNode }) => (
-    <em className="text-text-muted not-italic">{children}</em>
+    <em className="text-[#82918e] not-italic text-xs">{children}</em>
   ),
 }
 
@@ -129,40 +139,42 @@ function buildYearlyContext(
   lines.push('【流年盘信息】')
   lines.push('')
 
-  // 流年基础信息
   lines.push('## 流年基础')
   lines.push(`- 流年：${year}年（${yearly.heavenlyStem}${yearly.earthlyBranch}年）`)
   lines.push(`- 流年四化：${yearly.mutagen.join('、')}`)
   lines.push(`- 流年命宫位置：${yearly.palaceNames[0]}`)
   lines.push('')
 
-  // 大限信息
   lines.push('## 当前大限')
   lines.push(`- 大限天干：${decadal.heavenlyStem}`)
   lines.push(`- 大限四化：${decadal.mutagen.join('、')}`)
   lines.push(`- 大限命宫位置：${decadal.palaceNames[0]}`)
   lines.push('')
 
-  // 流年各宫分析（重点宫位）
   lines.push('## 流年重点宫位星曜')
   const importantPalaces = ['命宫', '财帛宫', '官禄宫', '夫妻宫', '疾厄宫', '迁移宫']
 
   for (const palaceName of importantPalaces) {
-    const palace = chart.palaces.find(p => String(p.name) === palaceName)
+    const palace = chart.palaces.find((p) => String(p.name) === palaceName)
     if (!palace) continue
 
-    const majorStarsStr = palace.majorStars.map(s => {
-      let str = String(s.name)
-      if (s.brightness) str += `(${s.brightness})`
-      if (s.mutagen) str += `[${s.mutagen}]`
-      return str
-    }).join('、') || '无主星'
+    const majorStarsStr =
+      palace.majorStars
+        .map((s) => {
+          let str = String(s.name)
+          if (s.brightness) str += `(${s.brightness})`
+          if (s.mutagen) str += `[${s.mutagen}]`
+          return str
+        })
+        .join('、') || '无主星'
 
-    const minorStarsStr = palace.minorStars.map(s => {
-      let str = String(s.name)
-      if (s.mutagen) str += `[${s.mutagen}]`
-      return str
-    }).join('、')
+    const minorStarsStr = palace.minorStars
+      .map((s) => {
+        let str = String(s.name)
+        if (s.mutagen) str += `[${s.mutagen}]`
+        return str
+      })
+      .join('、')
 
     lines.push(`### ${palaceName}`)
     lines.push(`- 主星：${majorStarsStr}`)
@@ -188,11 +200,32 @@ export function YearlyFortune() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  // 即时演算所选年份的流年天象总纲
+  const yearlySnapshot = useMemo(() => {
+    if (!chart) return null
+    try {
+      const horoscope = chart.horoscope(new Date(`${year}-6-15`))
+      return {
+        yearlyGanZhi: `${horoscope.yearly.heavenlyStem}${horoscope.yearly.earthlyBranch}年`,
+        yearlyPalace: horoscope.yearly.palaceNames?.[0] || '命宫',
+        yearlyMutagen: horoscope.yearly.mutagen || [],
+        decadalStem: horoscope.decadal.heavenlyStem,
+        decadalPalace: horoscope.decadal.palaceNames?.[0] || '大限',
+        decadalMutagen: horoscope.decadal.mutagen || [],
+      }
+    } catch {
+      return null
+    }
+  }, [chart, year])
+
   // 切换年份时加载缓存
-  const handleYearChange = useCallback((newYear: number) => {
-    setYear(newYear)
-    setFortune(yearlyFortune[newYear] || '')
-  }, [yearlyFortune])
+  const handleYearChange = useCallback(
+    (newYear: number) => {
+      setYear(newYear)
+      setFortune(yearlyFortune[newYear] || '')
+    },
+    [yearlyFortune]
+  )
 
   const handleAnalyze = useCallback(async () => {
     if (!chart || !birthInfo) return
@@ -202,14 +235,9 @@ export function YearlyFortune() {
     setFortune('')
 
     try {
-      // 获取流年运限数据
       const horoscope = chart.horoscope(new Date(`${year}-6-15`))
-
-      // 提取本命盘完整信息
       const knowledge = extractKnowledge(chart, birthInfo.year)
       const natalContext = buildPromptContext(knowledge)
-
-      // 构建流年盘信息
       const yearlyContext = buildYearlyContext(chart, horoscope, year)
 
       const userMessage = `请分析以下命盘的 ${year} 年运势：
@@ -247,7 +275,6 @@ ${yearlyContext}
         setFortune(fullText)
       }
 
-      // 保存到全局缓存
       setYearlyFortune(year, fullText)
     } catch (err) {
       setError(err instanceof Error ? err.message : '分析失败，请重试')
@@ -259,111 +286,151 @@ ${yearlyContext}
   if (!chart) return null
 
   return (
-    <div className="animate-fade-in space-y-8 max-w-6xl mx-auto">
-      {/* 顶部：年份选择控制面板 */}
-      <div
-        className="
-          relative p-6 lg:p-8
-          bg-gradient-to-br from-white/[0.04] to-transparent
-          backdrop-blur-xl border border-white/[0.08] rounded-2xl
-          shadow-[0_8px_32px_rgba(0,0,0,0.3)]
-        "
-      >
-        {/* 顶部发光线 */}
-        <div
-          className="
-            absolute top-0 left-1/2 -translate-x-1/2
-            w-1/3 h-px
-            bg-gradient-to-r from-transparent via-gold/50 to-transparent
-          "
-        />
+    <div className="animate-fade-in space-y-6 w-full">
+      {/* 顶部：流年岁君控制与即时天象总纲卡 */}
+      <div className="song-card-framed p-6 sm:p-8 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#142321]/10">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2.5">
+              <span className="xuanji-seal text-xs">流年岁君</span>
+              <h2 className="text-xl sm:text-2xl font-bold font-serif-sc text-[#142321] tnum">
+                {year} 岁次流年天象
+              </h2>
+            </div>
+            <p className="text-xs sm:text-sm text-[#4e615e] font-serif">
+              依中州派「本命为体、大限为用、流年为应」即时推演限流叠宫与流年四化
+            </p>
+          </div>
 
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <h2
-            className="
-              text-xl lg:text-2xl font-semibold
-              bg-gradient-to-r from-gold via-gold-light to-gold
-              bg-clip-text text-transparent
-            "
-            style={{ fontFamily: 'var(--font-serif)' }}
-          >
-            年度运势
-          </h2>
-
-          <div className="flex items-center gap-4">
-            <Select
-              options={YEAR_OPTIONS}
-              value={year}
-              onChange={(e) => handleYearChange(Number(e.target.value))}
-            />
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="w-32">
+              <Select
+                options={YEAR_OPTIONS}
+                value={year}
+                onChange={(e) => handleYearChange(Number(e.target.value))}
+              />
+            </div>
 
             <Button
               onClick={handleAnalyze}
               disabled={loading}
-              size="sm"
-              variant="gold"
+              size="md"
+              variant="primary"
+              className="btn-xuanji font-serif-sc font-bold cursor-pointer shrink-0"
             >
               {loading ? (
                 <span className="flex items-center gap-2">
-                  <span className="w-3 h-3 border-2 border-night border-t-transparent rounded-full animate-spin" />
-                  分析中
+                  <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  推演中...
                 </span>
-              ) : '查看运势'}
+              ) : (
+                `推演 ${year} 年详批`
+              )}
             </Button>
           </div>
         </div>
 
+        {/* 即时演算 4 列流年天象总纲格 */}
+        {yearlySnapshot && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="song-well p-4 border-t-2 border-t-[#b88228]">
+              <span className="text-[11px] font-serif text-[#82918e] block">流年岁次</span>
+              <strong className="text-lg font-serif-sc font-bold text-[#7d5318] mt-1 block">
+                {yearlySnapshot.yearlyGanZhi}
+              </strong>
+              <span className="text-[11px] text-[#60726f] font-serif mt-0.5 block tnum">
+                公历 {year} 年度值年太岁
+              </span>
+            </div>
+
+            <div className="song-well p-4 border-t-2 border-t-[#155a50]">
+              <span className="text-[11px] font-serif text-[#82918e] block">流年命宫叠宫</span>
+              <strong className="text-lg font-serif-sc font-bold text-[#155a50] mt-1 block">
+                {yearlySnapshot.yearlyPalace}
+              </strong>
+              <span className="text-[11px] text-[#60726f] font-serif mt-0.5 block">
+                本年核心际遇落宫焦点
+              </span>
+            </div>
+
+            <div className="song-well p-4 border-t-2 border-t-[#155a50]/55">
+              <span className="text-[11px] font-serif text-[#82918e] block">当前大限行运</span>
+              <strong className="text-lg font-serif-sc font-bold text-[#142321] mt-1 block">
+                {yearlySnapshot.decadalStem}干 · {yearlySnapshot.decadalPalace}
+              </strong>
+              <span className="text-[11px] text-[#60726f] font-serif mt-0.5 block">
+                十年大运统筹基调
+              </span>
+            </div>
+
+            <div className="song-well p-4 border-t-2 border-t-[#b83b2b]">
+              <span className="text-[11px] font-serif text-[#82918e] block mb-1.5">流年四化星曜</span>
+              <div className="grid grid-cols-2 gap-1.5">
+                {yearlySnapshot.yearlyMutagen.slice(0, 4).map((star, idx) => (
+                  <span
+                    key={idx}
+                    className={`text-[11px] px-2 py-0.5 rounded-md font-serif-sc font-semibold truncate ${
+                      idx === 3
+                        ? 'bg-[#b83b2b]/10 text-[#b83b2b]'
+                        : idx === 0
+                        ? 'bg-[#155a50]/12 text-[#155a50]'
+                        : 'bg-white text-[#4e615e] border border-[#142321]/10'
+                    }`}
+                  >
+                    {MUTAGEN_LABELS[idx]}·{star}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* 错误提示 */}
         {error && (
-          <div className="mt-4 p-3 rounded-lg bg-misfortune/10 text-misfortune text-sm border border-misfortune/20">
+          <div className="p-3.5 rounded-xl bg-[#b83b2b]/8 text-[#b83b2b] text-xs font-serif border border-[#b83b2b]/25">
             {error}
           </div>
         )}
       </div>
 
-      {/* 下方：运势内容 */}
-      <div
-        className="
-          relative p-6 lg:p-8
-          bg-gradient-to-br from-white/[0.04] to-transparent
-          backdrop-blur-xl border border-white/[0.08] rounded-2xl
-          shadow-[0_8px_32px_rgba(0,0,0,0.3)]
-        "
-      >
-        {/* 顶部发光线 */}
-        <div
-          className="
-            absolute top-0 left-1/2 -translate-x-1/2
-            w-1/3 h-px
-            bg-gradient-to-r from-transparent via-star/50 to-transparent
-          "
-        />
+      {/* 下方：AI 流年详批宣纸卷轴 */}
+      <div className="song-card p-6 sm:p-8">
+        <div className="flex items-center justify-between pb-3 mb-5 border-b border-[#142321]/10">
+          <div className="flex items-center gap-2.5">
+            <span className="jade-badge px-2.5 py-0.5 text-[11px] font-serif-sc">AI 流年卷轴</span>
+            <h3 className="font-serif-sc font-bold text-base text-[#142321] tnum">
+              {year} 年深度批注正文
+            </h3>
+          </div>
+          {fortune && !loading && (
+            <span className="text-[11px] text-[#82918e] font-serif">已完成本地缓存</span>
+          )}
+        </div>
 
         {/* 未分析提示 */}
         {!fortune && !loading && (
-          <div className="text-text-muted text-sm py-8 text-center">
-            <div className="text-3xl mb-3 opacity-30">◎</div>
-            选择年份并点击「查看运势」由玄机官方 AI 开始深度推演
+          <div className="song-well text-[#60726f] text-sm py-12 px-4 text-center font-serif space-y-2 border border-dashed border-[#142321]/15">
+            <div className="text-2xl text-[#b88228]">◎</div>
+            <p>
+              上方已即时演算 <strong className="text-[#142321] tnum">{year} 年</strong> 岁次与流年四化总纲。
+            </p>
+            <p className="text-xs text-[#82918e]">
+              点击右上角「推演 {year} 年详批」，由玄机 AI 结合您的本命十二宫为您撰述流年详批报告。
+            </p>
           </div>
         )}
 
         {/* 加载中 */}
         {loading && !fortune && (
-          <div className="flex items-center justify-center gap-3 text-text-muted py-12">
-            <div className="w-5 h-5 border-2 border-star border-t-transparent rounded-full animate-spin" />
-            <span>正在分析 {year} 年运势...</span>
+          <div className="flex items-center justify-center gap-3 text-[#4e615e] py-14 font-serif text-sm">
+            <div className="w-5 h-5 border-2 border-[#155a50] border-t-transparent rounded-full animate-spin" />
+            <span className="tnum">正在推演 {year} 年限流叠宫与四化应期...</span>
           </div>
         )}
 
-        {/* 运势内容 - 书法字体 + Markdown 渲染 */}
+        {/* 运势内容 - 宋韵宣纸长卷 */}
         {fortune && (
-          <div
-            className="
-              prose prose-invert max-w-none
-              text-text-secondary text-lg lg:text-xl leading-loose
-            "
-            style={{ fontFamily: 'var(--font-brush)' }}
-          >
+          <div className="max-w-none text-sm sm:text-base leading-relaxed">
             <ReactMarkdown
               remarkPlugins={[remarkGfm]}
               components={MarkdownComponents}

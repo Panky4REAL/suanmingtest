@@ -291,16 +291,16 @@ export function AlgorithmicPicker() {
   return (
     <div className="space-y-6">
       {/* 顶部配置与彩种选择 */}
-      <div className="bg-white/90 backdrop-blur-md rounded-3xl border border-[#dcd3c1] p-5 sm:p-7 shadow-xs">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#dcd3c1]/70">
+      <div className="song-card p-5 sm:p-7">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#142321]/10">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               <span className="xuanji-seal text-xs">量化科学选号</span>
-              <h2 className="text-xl sm:text-2xl font-bold font-serif-sc text-[#1e2f34]">
+              <h2 className="text-xl sm:text-2xl font-bold font-serif-sc text-[#142321]">
                 大数据算法规律推荐 · 走势推演模型
               </h2>
             </div>
-            <p className="text-xs text-[#6d8980] mt-1 font-serif">
+            <p className="text-xs text-[#60726f] mt-1 font-serif tnum">
               基于前 {draws.length} 期官方真实开奖数据，通过统计物理学与概率论模型反向拟合。
             </p>
           </div>
@@ -315,10 +315,10 @@ export function AlgorithmicPicker() {
                   key={key}
                   onClick={() => setLotteryType(key)}
                   className={`
-                    px-3.5 py-1.5 rounded-xl text-xs font-serif-sc font-bold transition-all
+                    px-3.5 py-1.5 rounded-xl text-xs font-serif-sc font-bold transition-all cursor-pointer
                     ${isSelected
-                      ? 'bg-[#176f63] text-white shadow-xs'
-                      : 'bg-[#f4eddf] text-[#55736b] hover:bg-white hover:text-[#176f63] border border-[#dcd3c1]'
+                      ? 'bg-[#155a50] text-white shadow-xs'
+                      : 'bg-[#f3ecdf] text-[#4e615e] hover:bg-white hover:text-[#155a50] border border-[#142321]/10'
                     }
                   `}
                 >
@@ -338,28 +338,28 @@ export function AlgorithmicPicker() {
                 key={s.modelId}
                 onClick={() => setActiveModel(s.modelId)}
                 className={`
-                  p-4 rounded-2xl text-left border transition-all duration-200
+                  p-4 rounded-2xl text-left border transition-all duration-200 cursor-pointer
                   ${isSelected
-                    ? 'bg-gradient-to-br from-white to-[#fbf7ee] border-[#176f63] shadow-md -translate-y-0.5'
-                    : 'bg-white/70 border-[#dcd3c1] hover:bg-white hover:border-[#176f63]/40'
+                    ? 'bg-gradient-to-br from-[#fcfbf7] to-[#f7eedb]/70 border-[#155a50] shadow-sm -translate-y-0.5'
+                    : 'bg-[#fcfbf7]/80 border-[#142321]/10 hover:bg-white hover:border-[#155a50]/40'
                   }
                 `}
               >
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold font-serif-sc px-2 py-0.5 rounded-full bg-[#176f63]/10 text-[#176f63]">
+                  <span className="text-xs font-bold font-serif-sc px-2 py-0.5 rounded-full bg-[#155a50]/10 text-[#155a50]">
                     {s.modelTag}
                   </span>
-                  <span className="text-[10px] font-mono text-[#c58a28] font-bold">
+                  <span className="text-[10px] font-mono tnum text-[#b88228] font-bold">
                     拟合度 {s.confidenceScore}%
                   </span>
                 </div>
-                <h3 className="font-serif-sc font-bold text-sm text-[#1e2f34] line-clamp-1">
+                <h3 className="font-serif-sc font-bold text-sm text-[#142321] line-clamp-1">
                   {s.modelName}
                 </h3>
-                <div className="mt-2 text-xs font-mono text-[#52666a]">
-                  预计和值: <strong className="text-[#8A5B21]">{s.predictedSum}</strong>
+                <div className="mt-2 text-xs font-mono tnum text-[#4e615e]">
+                  预计和值: <strong className="text-[#7d5318]">{s.predictedSum}</strong>
                 </div>
-                <div className="text-[11px] font-mono text-[#879397] mt-0.5">
+                <div className="text-[11px] font-mono tnum text-[#82918e] mt-0.5">
                   奇偶 {s.oddEvenRatio} ｜ 跨度 {s.predictedSpan}
                 </div>
               </button>
@@ -369,19 +369,19 @@ export function AlgorithmicPicker() {
 
         {/* 当前选中算法方案的深度详述看板 */}
         {currentScheme && (
-          <div className="p-6 rounded-2xl bg-white border border-[#dcd3c1] shadow-2xs space-y-5 animate-fade-in">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#dcd3c1]/60">
+          <div className="p-6 rounded-2xl bg-[#fcfbf7] border border-[#142321]/10 shadow-2xs space-y-5 animate-fade-in">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#142321]/10">
               <div>
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#176f63]" />
-                  <h3 className="font-serif-sc font-bold text-base text-[#1e2f34]">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#155a50]" />
+                  <h3 className="font-serif-sc font-bold text-base text-[#142321]">
                     【{currentScheme.modelName}】算法精选推荐
                   </h3>
-                  <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                  <span className="text-xs font-mono tnum font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
                     拟合度: {currentScheme.confidenceScore}%
                   </span>
                 </div>
-                <p className="text-xs text-[#879397] font-serif mt-1">
+                <p className="text-xs text-[#60726f] font-serif mt-1 tnum">
                   基于上期 (第 {latestDraw?.issue} 期) 真实开奖数据与 50 期冷热走势反向拟合生成
                 </p>
               </div>
@@ -389,13 +389,13 @@ export function AlgorithmicPicker() {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => handleCopyScheme(currentScheme)}
-                  className="px-3.5 py-1.5 rounded-xl bg-[#176f63] text-white hover:opacity-90 font-serif-sc font-bold text-xs transition-colors shadow-2xs flex items-center gap-1.5"
+                  className="px-3.5 py-1.5 rounded-xl bg-[#155a50] text-white hover:opacity-90 font-serif-sc font-bold text-xs transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
                 >
-                  <span>{copied ? '✓ 已复制' : '📋 复制此方案'}</span>
+                  <span>{copied ? '✓ 已复制' : '复制此方案'}</span>
                 </button>
                 <button
                   onClick={handleCopyAll}
-                  className="px-3.5 py-1.5 rounded-xl bg-white border border-[#dcd3c1] text-[#55736b] hover:text-[#176f63] font-serif-sc text-xs transition-colors"
+                  className="px-3.5 py-1.5 rounded-xl bg-white border border-[#142321]/12 text-[#4e615e] hover:text-[#155a50] font-serif-sc text-xs transition-colors cursor-pointer"
                 >
                   复制全部4套
                 </button>
@@ -403,11 +403,11 @@ export function AlgorithmicPicker() {
             </div>
 
             {/* 推荐号码高亮展示 */}
-            <div className="flex items-center justify-center gap-3 sm:gap-4 py-4 flex-wrap bg-[#fcf9f2] rounded-2xl border border-[#dcd3c1]/70">
+            <div className="flex items-center justify-center gap-3 sm:gap-4 py-5 flex-wrap song-well">
               {currentScheme.reds.map((ball, idx) => (
                 <div
                   key={idx}
-                  className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-[#f25c4e] to-[#d93829] text-white font-mono font-black text-lg sm:text-xl flex items-center justify-center shadow-md border-2 border-white/60"
+                  className="w-11 h-11 sm:w-12 sm:h-12 rounded-full ball-red-3d text-white font-mono tnum font-black text-lg sm:text-xl flex items-center justify-center border-2 border-white/50"
                 >
                   {formatBall(ball)}
                 </div>
@@ -415,7 +415,7 @@ export function AlgorithmicPicker() {
               {currentScheme.blues.map((ball, idx) => (
                 <div
                   key={idx}
-                  className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-[#3b87d9] to-[#1a68b5] text-white font-mono font-black text-lg sm:text-xl flex items-center justify-center shadow-md border-2 border-white/60"
+                  className="w-11 h-11 sm:w-12 sm:h-12 rounded-full ball-blue-3d text-white font-mono tnum font-black text-lg sm:text-xl flex items-center justify-center border-2 border-white/50"
                 >
                   {formatBall(ball)}
                 </div>
@@ -424,39 +424,39 @@ export function AlgorithmicPicker() {
 
             {/* 算法参数特征条 */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center text-xs font-serif">
-              <div className="p-2.5 rounded-xl bg-[#f4eddf]/50 border border-[#dcd3c1]">
-                <span className="text-[#879397] block text-[10px]">理论预估和值</span>
-                <span className="font-mono font-bold text-sm text-[#8A5B21]">
+              <div className="p-2.5 rounded-xl song-well">
+                <span className="text-[#82918e] block text-[10px]">理论预估和值</span>
+                <span className="font-mono tnum font-bold text-sm text-[#7d5318]">
                   {currentScheme.predictedSum}
                 </span>
               </div>
-              <div className="p-2.5 rounded-xl bg-[#f4eddf]/50 border border-[#dcd3c1]">
-                <span className="text-[#879397] block text-[10px]">号码跨度</span>
-                <span className="font-mono font-bold text-sm text-[#24453f]">
+              <div className="p-2.5 rounded-xl song-well">
+                <span className="text-[#82918e] block text-[10px]">号码跨度</span>
+                <span className="font-mono tnum font-bold text-sm text-[#142321]">
                   {currentScheme.predictedSpan}
                 </span>
               </div>
-              <div className="p-2.5 rounded-xl bg-[#f4eddf]/50 border border-[#dcd3c1]">
-                <span className="text-[#879397] block text-[10px]">奇偶比</span>
-                <span className="font-mono font-bold text-sm text-[#24453f]">
+              <div className="p-2.5 rounded-xl song-well">
+                <span className="text-[#82918e] block text-[10px]">奇偶比</span>
+                <span className="font-mono tnum font-bold text-sm text-[#142321]">
                   {currentScheme.oddEvenRatio}
                 </span>
               </div>
-              <div className="p-2.5 rounded-xl bg-[#f4eddf]/50 border border-[#dcd3c1]">
-                <span className="text-[#879397] block text-[10px]">大小比</span>
-                <span className="font-mono font-bold text-sm text-[#24453f]">
+              <div className="p-2.5 rounded-xl song-well">
+                <span className="text-[#82918e] block text-[10px]">大小比</span>
+                <span className="font-mono tnum font-bold text-sm text-[#142321]">
                   {currentScheme.bigSmallRatio}
                 </span>
               </div>
             </div>
 
             {/* 算法推演核心依据 */}
-            <div className="p-4 rounded-xl bg-[#176f63]/5 border border-[#176f63]/20 space-y-2 text-xs font-serif">
-              <span className="font-bold font-serif-sc text-[#176f63] flex items-center gap-1.5">
-                <span>🔬</span>
+            <div className="p-4 rounded-xl bg-[#155a50]/6 border border-[#155a50]/20 space-y-2 text-xs font-serif">
+              <span className="font-bold font-serif-sc text-[#155a50] flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#155a50]" />
                 <span>量化算法推演依据与走势特征：</span>
               </span>
-              <ul className="space-y-1.5 text-[#52666a] list-disc list-inside leading-relaxed">
+              <ul className="space-y-1.5 text-[#4e615e] list-disc list-inside leading-relaxed tnum">
                 {currentScheme.rationale.map((r, i) => (
                   <li key={i}>{r}</li>
                 ))}

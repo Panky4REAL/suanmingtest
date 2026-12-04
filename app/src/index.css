@@ -1,42 +1,42 @@
 @import 'tailwindcss';
 
 /* ============================================================
-   扶桑 · 人生K线 (Fusang LifeKLine) - 全局东方美学色彩系统
-   典雅宣纸/羊皮纸底蕴 + 扶桑深翠绿 + 雅金 + 水墨印章
+   玄机 (XuanJi) · 宋韵天工东方现代排印馆美学系统
+   澄心宣纸底蕴 + 苍筤翡翠翠 + 泥金赤金 + 朱砂篆印
    ============================================================ */
 
 @theme {
-  /* 主背景色系 - 宣纸米色与暖玉 */
-  --color-night: #fbf8f1;
-  --color-night-light: #f4eddf;
-  --color-night-lighter: #ece2cf;
+  /* 主背景色系 - 澄心宣纸与暖玉 */
+  --color-night: #fcfbf7;
+  --color-night-light: #f6f1e7;
+  --color-night-lighter: #ebe3d3;
 
-  /* 扶桑标志翡翠绿 (Fusang Deep Jade Green) */
-  --color-star: #176f63;
-  --color-star-light: #2c8a7c;
-  --color-star-dark: #0f5249;
+  /* 苍筤翠 (Imperial Celadon Jade) */
+  --color-star: #155a50;
+  --color-star-light: #24786b;
+  --color-star-dark: #0e4038;
 
-  /* 雅金与琥珀 (Antique Gold & Amber) */
-  --color-gold: #c58a28;
-  --color-gold-light: #d8b97e;
-  --color-gold-dark: #8a5b21;
-  --color-amber: #c58a28;
-  --color-amber-light: #d8b97e;
-  --color-amber-dark: #8a5b21;
+  /* 泥金与琥珀 (Antique Gilt & Amber) */
+  --color-gold: #b88228;
+  --color-gold-light: #d6b26e;
+  --color-gold-dark: #7d5318;
+  --color-amber: #b88228;
+  --color-amber-light: #d6b26e;
+  --color-amber-dark: #7d5318;
 
   /* 语义色 - 东方命理吉凶 */
-  --color-fortune: #176f63;
-  --color-misfortune: #c0392b;
-  --color-neutral: #52666a;
+  --color-fortune: #155a50;
+  --color-misfortune: #b83b2b;
+  --color-neutral: #506360;
 
-  /* 文字色 - 墨色体系 */
-  --color-text: #1e2f34;
-  --color-text-secondary: #52666a;
-  --color-text-muted: #879397;
+  /* 文字色 - 松烟墨色体系 */
+  --color-text: #142321;
+  --color-text-secondary: #4e615e;
+  --color-text-muted: #82918e;
 
   /* 仿宣纸毛玻璃 */
-  --color-glass: rgba(255, 253, 248, 0.85);
-  --color-glass-border: rgba(23, 111, 99, 0.16);
+  --color-glass: rgba(252, 251, 247, 0.88);
+  --color-glass-border: rgba(21, 90, 80, 0.14);
 
   /* 字体系统 */
   --font-sans: 'Noto Sans SC', 'Inter', system-ui, -apple-system, sans-serif;
@@ -46,22 +46,21 @@
 }
 
 :root {
-  --da-green-deep: #176f63;
-  --da-green-muted: #55736b;
-  --da-green-hover: #12574e;
-  --da-gold-antique: #c58a28;
-  --da-gold-deep: #8A5B21;
-  --da-gold-light: #f5e6c5;
-  --da-bg-primary: #f4eddf;
-  --da-bg-secondary: #f7f1e7;
-  --da-bg-parchment: #fdfbf7;
-  --da-bg-surface: #ffffff;
-  --da-border: rgba(23, 111, 99, 0.16);
-  --da-border-light: rgba(220, 211, 193, 0.7);
-  --da-text-primary: #1e2f34;
-  --da-text-secondary: #52666a;
-  --da-text-muted: #879397;
-  --da-vermilion: #c0392b;
+  --xj-jade: #155a50;
+  --xj-jade-deep: #0e4038;
+  --xj-jade-soft: #e9f2ef;
+  --xj-gold: #b88228;
+  --xj-gold-deep: #7d5318;
+  --xj-gold-soft: #f7eedb;
+  --xj-vermilion: #b83b2b;
+  --xj-paper: #f6f1e7;
+  --xj-paper-elevated: #fcfbf7;
+  --xj-paper-well: #efe8da;
+  --xj-ink: #142321;
+  --xj-ink-secondary: #4e615e;
+  --xj-ink-muted: #82918e;
+  --xj-hairline: rgba(20, 35, 33, 0.1);
+  --xj-hairline-warm: rgba(184, 130, 40, 0.24);
 }
 
 /* ============================================================
@@ -76,18 +75,20 @@ html {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: #f4eddf;
-  color: #1e2f34;
+  background: #f6f1e7;
+  color: #142321;
+  scroll-behavior: smooth;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
   background:
-    radial-gradient(ellipse at 15% 10%, rgba(197, 138, 40, 0.07) 0%, transparent 45%),
-    radial-gradient(ellipse at 85% 80%, rgba(23, 111, 99, 0.08) 0%, transparent 45%),
-    linear-gradient(180deg, #f2e7d4 0%, #f4eddf 22%, #f7f1e7 68%, #fff7e8 100%);
-  color: #1e2f34;
+    radial-gradient(ellipse 80% 50% at 10% 0%, rgba(21, 90, 80, 0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 50% at 92% 12%, rgba(184, 130, 40, 0.07) 0%, transparent 55%),
+    radial-gradient(ellipse 60% 45% at 50% 100%, rgba(21, 90, 80, 0.04) 0%, transparent 60%),
+    linear-gradient(180deg, #f3ecdf 0%, #f6f1e7 32%, #f8f4ec 75%, #f5efe3 100%);
+  color: #142321;
 }
 
 #root {
@@ -95,7 +96,7 @@ body {
 }
 
 .font-serif-sc {
-  font-family: 'Noto Serif SC', serif;
+  font-family: 'Noto Serif SC', 'Songti SC', serif;
 }
 
 .font-serif-da {
@@ -106,48 +107,105 @@ body {
   font-family: var(--font-brush);
 }
 
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 极细腻宣纸纤维噪点层 */
+.almanac-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+}
+
+/* 宋刻本水墨格线暗纹 */
+.song-grid-bg {
+  background-size: 32px 32px;
+  background-image:
+    linear-gradient(to right, rgba(21, 90, 80, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(21, 90, 80, 0.035) 1px, transparent 1px);
+}
+
 /* ============================================================
-   宣纸与羊皮纸卡片 - 扶桑专属质感
+   宋韵卡片与建筑级容器质感
    ============================================================ */
 
+.song-card {
+  background: rgba(252, 251, 247, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(20, 35, 33, 0.1);
+  border-radius: 24px;
+  box-shadow:
+    0 18px 42px -12px rgba(48, 38, 20, 0.08),
+    0 2px 6px rgba(20, 35, 33, 0.03),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.song-card-framed {
+  position: relative;
+  background: rgba(252, 251, 247, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(184, 130, 40, 0.28);
+  border-radius: 26px;
+  box-shadow:
+    0 24px 54px -16px rgba(68, 49, 18, 0.11),
+    0 4px 10px rgba(20, 35, 33, 0.03),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.song-card-framed::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 20px;
+  border: 1px solid rgba(184, 130, 40, 0.14);
+  pointer-events: none;
+}
+
+.song-well {
+  background: rgba(239, 232, 218, 0.55);
+  border: 1px solid rgba(20, 35, 33, 0.07);
+  border-radius: 18px;
+}
+
 .glass {
-  background: rgba(255, 253, 248, 0.88);
+  background: rgba(252, 251, 247, 0.9);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(23, 111, 99, 0.14);
-  border-radius: 20px;
+  border: 1px solid rgba(21, 90, 80, 0.13);
+  border-radius: 22px;
   box-shadow:
-    0 16px 36px rgba(111, 82, 35, 0.08),
-    0 2px 6px rgba(0, 0, 0, 0.03),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    0 16px 36px -10px rgba(72, 54, 24, 0.08),
+    0 2px 6px rgba(0, 0, 0, 0.025),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
 .glass-glow {
   box-shadow:
-    0 0 35px rgba(23, 111, 99, 0.12),
-    0 16px 36px rgba(111, 82, 35, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    0 0 36px rgba(21, 90, 80, 0.11),
+    0 16px 36px -10px rgba(72, 54, 24, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .glass-gold {
-  border-color: rgba(197, 138, 40, 0.35);
+  border-color: rgba(184, 130, 40, 0.34);
   box-shadow:
-    0 0 25px rgba(197, 138, 40, 0.12),
-    0 16px 36px rgba(111, 82, 35, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    0 0 28px rgba(184, 130, 40, 0.11),
+    0 16px 36px -10px rgba(72, 54, 24, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 /* 宣纸微纹理与水墨云烟 */
 .da-parchment-texture {
-  background-image: radial-gradient(circle at 50% 50%, rgba(200, 169, 110, 0.03) 0%, transparent 60%);
+  background-image: radial-gradient(circle at 50% 50%, rgba(184, 130, 40, 0.035) 0%, transparent 65%);
 }
 
 .ink-wash-circle {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(40px);
+  filter: blur(56px);
   pointer-events: none;
-  opacity: 0.4;
+  opacity: 0.45;
 }
 
 /* 玄机朱砂印章 (Seal) */
@@ -156,28 +214,88 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid #c0392b;
-  color: #c0392b;
-  font-family: 'Ma Shan Zheng', 'STKaiti', cursive;
+  border: 1.5px solid #b83b2b;
+  color: #b83b2b;
+  font-family: 'Noto Serif SC', 'STKaiti', serif;
+  font-weight: 700;
   padding: 2px 8px;
-  border-radius: 6px;
-  letter-spacing: 0.1em;
-  transform: rotate(-3deg);
-  background: rgba(192, 57, 43, 0.05);
-  box-shadow: 0 2px 8px rgba(192, 57, 43, 0.15);
+  border-radius: 5px;
+  letter-spacing: 0.12em;
+  background: rgba(184, 59, 43, 0.045);
+  box-shadow: inset 0 0 0 1px rgba(184, 59, 43, 0.12);
 }
 
-/* 金色功德印章 */
+.seal-vertical {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #b83b2b;
+  color: #b83b2b;
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 800;
+  padding: 6px 3px;
+  border-radius: 4px;
+  letter-spacing: 0.15em;
+  background: rgba(184, 59, 43, 0.05);
+}
+
+.jade-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(21, 90, 80, 0.09);
+  color: #155a50;
+  border: 1px solid rgba(21, 90, 80, 0.2);
+  border-radius: 9999px;
+  font-weight: 600;
+}
+
+.gold-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(184, 130, 40, 0.11);
+  color: #7d5318;
+  border: 1px solid rgba(184, 130, 40, 0.26);
+  border-radius: 9999px;
+  font-weight: 600;
+}
+
+/* 金色功德印章 (兼容保留) */
 .gongde-seal {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   background: linear-gradient(135deg, rgba(245, 230, 197, 0.96), rgba(216, 185, 126, 0.88));
   color: #5B3F1F;
-  border: 1px solid rgba(197, 138, 40, 0.3);
+  border: 1px solid rgba(184, 130, 40, 0.3);
   box-shadow: 0 4px 14px rgba(111, 82, 35, 0.15);
   font-weight: 600;
   border-radius: 9999px;
+}
+
+/* 3D 质感彩球 */
+.ball-red-3d {
+  background: radial-gradient(circle at 32% 28%, #eb6b56 0%, #c8392b 58%, #8f1d14 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.45),
+    0 4px 10px rgba(184, 59, 43, 0.28);
+}
+
+.ball-blue-3d {
+  background: radial-gradient(circle at 32% 28%, #4da1e8 0%, #1d6bb5 58%, #10457a 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.45),
+    0 4px 10px rgba(29, 107, 181, 0.28);
+}
+
+.ball-jade-3d {
+  background: radial-gradient(circle at 32% 28%, #2d9585 0%, #155a50 58%, #0c3b34 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.4),
+    0 4px 10px rgba(21, 90, 80, 0.28);
 }
 
 /* ============================================================
@@ -192,11 +310,11 @@ body {
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #d8ceb8;
-  border-radius: 4px;
+  background: rgba(130, 120, 100, 0.32);
+  border-radius: 999px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #b5a990;
+  background: rgba(21, 90, 80, 0.45);
 }
 
 /* ============================================================
@@ -204,21 +322,44 @@ body {
    ============================================================ */
 
 @keyframes fade-in {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes float-slow {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-5px); }
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes spin-very-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .animate-fade-in {
-  animation: fade-in 0.3s ease-out;
+  animation: fade-in 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .animate-float {
-  animation: float-slow 4s ease-in-out infinite;
+  animation: float-slow 4.5s ease-in-out infinite;
+}
+
+.animate-spin-slow {
+  animation: spin-very-slow 48s linear infinite;
 }
 
 /* ============================================================
@@ -364,43 +505,49 @@ body {
 .btn {
   position: relative;
   overflow: hidden;
-  transition: all 0.2s ease;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .btn:active {
   transform: scale(0.98);
 }
 
-/* 玄机翠黛主按钮 */
+/* 玄机苍筤翠主按钮 */
 .btn-xuanji,
 .btn-fusang {
-  background: linear-gradient(135deg, #176f63 0%, #115249 100%);
+  background: linear-gradient(135deg, #17675b 0%, #0e453d 100%);
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 4px 16px rgba(23, 111, 99, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 6px 18px -4px rgba(14, 69, 61, 0.34);
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .btn-xuanji:hover,
 .btn-fusang:hover {
-  background: linear-gradient(135deg, #1d8274 0%, #176f63 100%);
-  box-shadow: 0 6px 20px rgba(23, 111, 99, 0.35);
+  background: linear-gradient(135deg, #1d7a6c 0%, #145a4f 100%);
+  box-shadow: 0 8px 24px -4px rgba(14, 69, 61, 0.42);
+  transform: translateY(-1px);
 }
 
 /* 雅金按钮 */
 .btn-gold {
-  background: linear-gradient(135deg, #c58a28 0%, #a6721b 100%);
+  background: linear-gradient(135deg, #c28d2e 0%, #8f6019 100%);
   color: #ffffff;
-  box-shadow: 0 4px 16px rgba(197, 138, 40, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 6px 18px -4px rgba(143, 96, 25, 0.32);
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .btn-gold:hover {
-  background: linear-gradient(135deg, #d89c36 0%, #c58a28 100%);
-  box-shadow: 0 6px 20px rgba(197, 138, 40, 0.35);
+  background: linear-gradient(135deg, #d19a38 0%, #a4701f 100%);
+  box-shadow: 0 8px 24px -4px rgba(143, 96, 25, 0.4);
+  transform: translateY(-1px);
 }
 
 /* 卡片悬停微浮 */
 .card-hover {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
 }
 .card-hover:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 18px 40px rgba(111, 82, 35, 0.12);
+  transform: translateY(-2px);
+  box-shadow: 0 22px 44px -14px rgba(68, 49, 18, 0.13);
+  border-color: rgba(21, 90, 80, 0.22);
 }

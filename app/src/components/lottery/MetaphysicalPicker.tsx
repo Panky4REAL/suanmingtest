@@ -539,16 +539,16 @@ export function MetaphysicalPicker() {
   return (
     <div className="space-y-6">
       {/* 顶部主配置与彩种切换 */}
-      <div className="bg-white/95 backdrop-blur-md rounded-3xl border border-[#dcd3c1] p-5 sm:p-7 shadow-xs">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#dcd3c1]/70">
+      <div className="song-card p-5 sm:p-7">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#142321]/10">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               <span className="xuanji-seal text-xs">六爻纳甲</span>
-              <h2 className="text-xl sm:text-2xl font-bold font-serif-sc text-[#1e2f34]">
+              <h2 className="text-xl sm:text-2xl font-bold font-serif-sc text-[#142321]">
                 周易互动起卦选号 · 亲手感应定数
               </h2>
             </div>
-            <p className="text-xs text-[#6d8980] mt-1 font-serif">
+            <p className="text-xs text-[#60726f] mt-1 font-serif">
               “至诚之道，可以先知”。绝非盲盒随机，由您亲手掷铜钱、报灵数、摇签筒，因果相生。
             </p>
           </div>
@@ -570,8 +570,8 @@ export function MetaphysicalPicker() {
                     px-3.5 py-1.5 rounded-xl text-xs font-serif-sc font-bold transition-all cursor-pointer
                     ${
                       isSelected
-                        ? 'bg-[#176f63] text-white shadow-xs'
-                        : 'bg-[#f4eddf] text-[#55736b] hover:bg-white hover:text-[#176f63] border border-[#dcd3c1]'
+                        ? 'bg-[#155a50] text-white shadow-xs'
+                        : 'bg-[#f3ecdf] text-[#4e615e] hover:bg-white hover:text-[#155a50] border border-[#142321]/10'
                     }
                   `}
                 >

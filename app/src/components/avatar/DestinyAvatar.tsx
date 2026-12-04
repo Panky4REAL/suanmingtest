@@ -232,24 +232,24 @@ export function DestinyAvatar() {
         shape: 'polygon',
         splitNumber: 4,
         axisName: {
-          color: '#52666a',
+          color: '#4e615e',
           fontSize: 12,
           fontFamily: 'Noto Serif SC',
         },
         splitLine: {
           lineStyle: {
-            color: 'rgba(23, 111, 99, 0.15)',
+            color: 'rgba(21, 90, 80, 0.14)',
           },
         },
         splitArea: {
           show: true,
           areaStyle: {
-            color: ['rgba(247, 241, 231, 0.6)', 'rgba(255, 253, 248, 0.7)'],
+            color: ['rgba(239, 232, 218, 0.45)', 'rgba(252, 251, 247, 0.8)'],
           },
         },
         axisLine: {
           lineStyle: {
-            color: 'rgba(23, 111, 99, 0.2)',
+            color: 'rgba(21, 90, 80, 0.2)',
           },
         },
       },
@@ -271,14 +271,14 @@ export function DestinyAvatar() {
               symbol: 'circle',
               symbolSize: 5,
               itemStyle: {
-                color: '#176f63',
+                color: '#155a50',
               },
               lineStyle: {
-                color: '#176f63',
+                color: '#155a50',
                 width: 2,
               },
               areaStyle: {
-                color: 'rgba(23, 111, 99, 0.22)',
+                color: 'rgba(21, 90, 80, 0.22)',
               },
             },
           ],
@@ -287,80 +287,79 @@ export function DestinyAvatar() {
     }
   }, [avatarData])
 
-  return (
-    <div className="w-full max-w-6xl mx-auto space-y-6 animate-fade-in">
-      {/* 顶部标题区 */}
-      <div className="text-center max-w-2xl mx-auto pt-2 pb-3">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#176f63]/25 bg-[#176f63]/5 text-[#176f63] text-xs font-serif mb-3">
-          <span>❖ 玄机 · 命运分身体系</span>
-          <span className="opacity-40">|</span>
-          <span>160种命运人格原型</span>
-        </div>
-        <h2 className="text-2xl sm:text-3xl font-bold font-serif-sc text-[#1e2f34] tracking-tight">
-          命盘心象 · 命运分身与气场画像
-        </h2>
-        <p className="mt-2 text-sm text-[#52666a]">
-          通过三方四正与主星四化气数，提炼你的本命原型代码、气场风骨与决策破局法则。
-        </p>
-      </div>
+  const dimensionBars = [
+    { label: '战略宏观', value: avatarData.radar.strategy },
+    { label: '穿透执行', value: avatarData.radar.execution },
+    { label: '财运嗅觉', value: avatarData.radar.wealth },
+    { label: '同理共情', value: avatarData.radar.empathy },
+    { label: '逆境抗压', value: avatarData.radar.resilience },
+    { label: '直觉洞见', value: avatarData.radar.insight },
+  ]
 
-      {/* 核心分身名牌看板 */}
-      <div className="bg-white/90 backdrop-blur-md rounded-3xl border border-[#dcd3c1] p-6 sm:p-8 shadow-sm">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-[#dcd3c1]/70">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <span className="fusang-seal text-xs">本命分身</span>
-              <span className="font-mono text-xs font-bold px-3 py-1 rounded-full bg-[#176f63]/10 text-[#176f63] border border-[#176f63]/25">
-                {avatarData.code}
-              </span>
-              <span className="text-xs text-[#879397] font-serif">
-                {avatarData.element}
-              </span>
+  return (
+    <div className="w-full space-y-6 animate-fade-in">
+      {/* 本命星格典藏册 */}
+      <div className="song-card-framed p-6 sm:p-8">
+        {/* 顶部眉栏：竖排朱砂印 + 头衔与关键词 */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-[#142321]/10">
+          <div className="flex items-start gap-4">
+            <span className="seal-vertical text-[11px] shrink-0 mt-0.5">本命分身</span>
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="jade-badge px-3 py-0.5 font-mono text-xs font-bold">
+                  {avatarData.code}
+                </span>
+                <span className="text-xs text-[#60726f] font-serif">
+                  {avatarData.element}
+                </span>
+              </div>
+              <h3 className="text-2xl sm:text-3xl font-bold font-serif-sc text-[#142321] tracking-tight">
+                {avatarData.title}
+              </h3>
+              <p className="text-sm text-[#4e615e] font-serif">
+                原型定位：<strong className="text-[#155a50] font-serif-sc">{avatarData.archetype}</strong>
+              </p>
             </div>
-            <h3 className="text-2xl sm:text-3xl font-bold font-serif-sc text-[#1e2f34]">
-              {avatarData.title}
-            </h3>
-            <p className="text-sm text-[#52666a] font-serif">
-              原型定位：<strong className="text-[#176f63]">{avatarData.archetype}</strong>
-            </p>
           </div>
 
           <div className="flex flex-wrap gap-2">
             {avatarData.keywords.map((kw, i) => (
               <span
                 key={i}
-                className="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#f4eddf] text-[#8A5B21] border border-[#c58a28]/30"
+                className="gold-badge px-3 py-1.5 text-xs font-serif-sc"
               >
-                ✦ {kw}
+                <span className="w-1.5 h-1.5 rounded-full bg-[#b88228]" />
+                {kw}
               </span>
             ))}
           </div>
         </div>
 
-        {/* 核心内容区：左侧气场画像与标签，右侧能量雷达 */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 my-6">
+        {/* 核心双栏布局：左侧气场风骨与心法，右侧能量雷达与量化进度 */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 mt-6">
           {/* 左侧详情 */}
-          <div className="lg:col-span-7 space-y-6">
-            {/* 气场画像 */}
-            <div className="p-5 rounded-2xl bg-[#f7f1e7]/60 border border-[#dcd3c1]/70 space-y-2">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#879397]">
-                <span>❖ 气场风格 (Avatar Aura)</span>
+          <div className="lg:col-span-7 space-y-5">
+            {/* 气场风骨 */}
+            <div className="song-well p-5 border-l-[3px] border-l-[#155a50] space-y-2">
+              <div className="flex items-center justify-between text-[11px] font-serif-sc font-bold uppercase tracking-wider text-[#155a50]">
+                <span>气场风骨 · Avatar Aura</span>
+                <span className="font-mono text-[#82918e]">01</span>
               </div>
-              <p className="text-sm sm:text-base text-[#1e2f34] leading-relaxed font-serif pt-1">
+              <p className="text-sm sm:text-base text-[#142321] leading-relaxed font-serif pt-0.5">
                 {avatarData.aura}
               </p>
             </div>
 
-            {/* 个性高光标签 (Personality Tags) */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#879397]">
-                <span>❖ 个性与气场标签 (Personality Tags)</span>
+            {/* 个性高光标签 */}
+            <div className="space-y-2.5">
+              <div className="text-[11px] font-serif-sc font-bold uppercase tracking-wider text-[#60726f]">
+                性格与气场标签 · Personality Tags
               </div>
-              <div className="flex flex-wrap gap-2 pt-1">
+              <div className="flex flex-wrap gap-2">
                 {avatarData.tags.map((tag, i) => (
                   <span
                     key={i}
-                    className="px-3 py-1.5 rounded-xl text-xs font-medium bg-white text-[#176f63] border border-[#176f63]/20 shadow-2xs hover:border-[#176f63] transition-colors"
+                    className="px-3 py-1.5 rounded-xl text-xs font-serif font-medium bg-[#fcfbf7] text-[#155a50] border border-[#155a50]/20 shadow-2xs hover:border-[#155a50] transition-colors"
                   >
                     #{tag}
                   </span>
@@ -369,41 +368,66 @@ export function DestinyAvatar() {
             </div>
 
             {/* 人生剧本走向 */}
-            <div className="p-5 rounded-2xl bg-[#f7f1e7]/60 border border-[#dcd3c1]/70 space-y-2">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#879397]">
-                <span>❖ 人生剧本走向 (Destiny Trajectory)</span>
+            <div className="song-well p-5 space-y-2">
+              <div className="flex items-center justify-between text-[11px] font-serif-sc font-bold uppercase tracking-wider text-[#60726f]">
+                <span>人生剧本走向 · Destiny Trajectory</span>
+                <span className="font-mono text-[#82918e]">02</span>
               </div>
-              <p className="text-sm text-[#52666a] leading-relaxed pt-1">
+              <p className="text-sm text-[#4e615e] leading-relaxed font-serif pt-0.5">
                 {avatarData.script}
               </p>
             </div>
 
-            {/* 破局破执法则 */}
-            <div className="p-5 rounded-2xl bg-gradient-to-br from-[#fbf8f1] to-[#f4eddf] border border-[#c58a28]/40 space-y-2">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#8A5B21]">
-                <span>⚡ 处事心法与破局杠杆 (Life Leverage)</span>
+            {/* 处事心法与破局杠杆 */}
+            <div className="p-5 rounded-2xl bg-gradient-to-br from-[#fcfbf7] to-[#f4ead7] border border-[#b88228]/35 space-y-2 shadow-2xs">
+              <div className="flex items-center justify-between text-[11px] font-serif-sc font-bold uppercase tracking-wider text-[#7d5318]">
+                <span>处事心法与破局杠杆 · Life Leverage</span>
+                <span className="xuanji-seal text-[10px]">要诀</span>
               </div>
-              <p className="text-sm font-serif-sc font-medium text-[#5B3F1F] leading-relaxed pt-1">
+              <p className="text-sm font-serif-sc font-medium text-[#4a3417] leading-relaxed pt-0.5">
                 {avatarData.leverage}
               </p>
             </div>
           </div>
 
-          {/* 右侧雷达图 */}
-          <div className="lg:col-span-5 flex flex-col items-center justify-center p-4 rounded-2xl bg-[#f7f1e7]/40 border border-[#dcd3c1]/60">
-            <h4 className="text-sm font-bold font-serif-sc text-[#1e2f34] mb-2 text-center">
-              六维能量场分布 (Energy Dimensions)
-            </h4>
-            <div className="w-full h-[320px]">
-              <ReactECharts
-                option={radarOption}
-                style={{ height: '100%', width: '100%' }}
-                opts={{ renderer: 'svg' }}
-              />
+          {/* 右侧雷达图与六维定量条 */}
+          <div className="lg:col-span-5 song-well p-5 flex flex-col justify-between space-y-4">
+            <div>
+              <div className="flex items-center justify-between pb-2 border-b border-[#142321]/8">
+                <h4 className="text-sm font-bold font-serif-sc text-[#142321]">
+                  六维能量场分布
+                </h4>
+                <span className="text-[10px] font-mono text-[#82918e]">ENERGY DIMENSIONS</span>
+              </div>
+              <div className="w-full h-[270px] mt-2">
+                <ReactECharts
+                  option={radarOption}
+                  style={{ height: '100%', width: '100%' }}
+                  opts={{ renderer: 'svg' }}
+                />
+              </div>
             </div>
-            <p className="text-xs text-[#879397] text-center mt-2 font-serif">
-              基于中州派星曜禀赋与庙旺利陷权重实时测算
-            </p>
+
+            {/* 六维数值进度条 */}
+            <div className="space-y-2.5 pt-3 border-t border-[#142321]/8">
+              {dimensionBars.map((item) => (
+                <div key={item.label} className="space-y-1">
+                  <div className="flex items-center justify-between text-xs font-serif">
+                    <span className="text-[#4e615e]">{item.label}</span>
+                    <span className="font-mono tnum font-bold text-[#155a50]">{item.value}</span>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-[#142321]/8 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-[#24786b] to-[#155a50]"
+                      style={{ width: `${item.value}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+              <p className="text-[11px] text-[#82918e] text-center pt-1 font-serif">
+                基于中州派星曜禀赋与庙旺利陷权重实时测算
+              </p>
+            </div>
           </div>
         </div>
       </div>

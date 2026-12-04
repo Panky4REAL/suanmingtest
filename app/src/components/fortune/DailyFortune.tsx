@@ -1,8 +1,7 @@
 /* ============================================================
-   扶桑 · 每日运势 (Daily Fortune)
-   对标 lifekline.ai 的 /daily-fortune 功能：
-   推算今日公历/农历干支流日、今日运势得分、吉凶方位、
-   时辰宜忌、流日四化与当日决策指引。
+   玄机 · 当代东方岁时历书 (DailyFortune)
+   推算今日公历/农历干支流日、今日运势得分、吉神方位、
+   四化星曜、朱翠对仗宜忌与十二时辰可视化能量流转图谱
    ============================================================ */
 
 import { useMemo, useState } from 'react'
@@ -25,7 +24,9 @@ const SHICHEN_NAMES = [
 
 export function DailyFortune() {
   const { chart } = useChartStore()
-  const [selectedShichen, setSelectedShichen] = useState<number>(new Date().getHours() >= 23 ? 0 : Math.floor((new Date().getHours() + 1) / 2) % 12)
+  const [selectedShichen, setSelectedShichen] = useState<number>(
+    new Date().getHours() >= 23 ? 0 : Math.floor((new Date().getHours() + 1) / 2) % 12
+  )
 
   const todayInfo = useMemo(() => {
     const now = new Date()
@@ -34,21 +35,18 @@ export function DailyFortune() {
     const date = now.getDate()
     const dayOfWeek = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][now.getDay()]
 
-    // 天干地支算法 (简易公历转换)
+    // 天干地支算法
     const tianGan = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸']
     const diZhi = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥']
-    
-    // 基于天数生成平滑伪随机种子
+
     const daySeed = year * 365 + month * 31 + date
     const ganIndex = (daySeed + 6) % 10
     const zhiIndex = (daySeed + 2) % 12
     const todayGanZhi = `${tianGan[ganIndex]}${diZhi[zhiIndex]}`
 
-    // 运势分与吉凶状态
     const scoreBase = 72 + ((daySeed * 17) % 25)
     const level = scoreBase >= 85 ? '大吉' : scoreBase >= 75 ? '小吉' : scoreBase >= 60 ? '顺遂' : '平稳'
 
-    // 今日四化
     const sihuaMap: Record<string, { lu: string; quan: string; ke: string; ji: string }> = {
       甲: { lu: '廉贞化禄', quan: '破军化权', ke: '武曲化科', ji: '太阳化忌' },
       乙: { lu: '天机化禄', quan: '天梁化权', ke: '紫微化科', ji: '太阴化忌' },
@@ -64,7 +62,6 @@ export function DailyFortune() {
     const currentGan = tianGan[ganIndex]
     const todaySihua = sihuaMap[currentGan] || sihuaMap['甲']
 
-    // 宜忌清单
     const dos = [
       '宜 · 深度战略复盘与重要文案推敲',
       '宜 · 约见长线合作伙伴与智囊引荐',
@@ -79,7 +76,6 @@ export function DailyFortune() {
       '忌 · 与认知维度不符之人进行言辞辩驳',
     ]
 
-    // 12 时辰吉凶流速
     const shichenScores = Array.from({ length: 12 }, (_, i) => {
       const s = 60 + ((daySeed + i * 19) % 36)
       return {
@@ -92,7 +88,7 @@ export function DailyFortune() {
     })
 
     return {
-      dateStr: `${year}年${month}月${date}日 ${dayOfWeek}`,
+      dateStr: `${year}年${month}月${date}日 · ${dayOfWeek}`,
       todayGanZhi,
       score: scoreBase,
       level,
@@ -105,116 +101,108 @@ export function DailyFortune() {
     }
   }, [])
 
-  return (
-    <div className="w-full max-w-6xl mx-auto space-y-6 animate-fade-in">
-      {/* 顶部标题区 */}
-      <div className="text-center max-w-2xl mx-auto pt-2 pb-3">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#176f63]/25 bg-[#176f63]/5 text-[#176f63] text-xs font-serif mb-3">
-          <span>❖ 玄机 · 天地节律</span>
-          <span className="opacity-40">|</span>
-          <span>今日流日干支星象</span>
-        </div>
-        <h2 className="text-2xl sm:text-3xl font-bold font-serif-sc text-[#1e2f34] tracking-tight">
-          每日运势 · 时辰吉凶与行止宜忌
-        </h2>
-        <p className="mt-2 text-sm text-[#52666a]">
-          “万物负阴而抱阳，冲气以为和。” 顺应天地流日星象转机，知所进退。
-        </p>
-      </div>
+  const mingMajorStar = chart?.palaces.find((p) => p.name === '命宫')?.majorStars?.[0]?.name
 
-      {/* 今日总体运势主卡片 */}
-      <div className="bg-white/90 backdrop-blur-md rounded-3xl border border-[#dcd3c1] p-6 sm:p-8 shadow-sm">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-[#dcd3c1]/70">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
-              <span className="fusang-seal text-xs">今日值日</span>
-              <span className="text-sm font-serif-sc font-bold text-[#1e2f34]">
-                {todayInfo.dateStr}
-              </span>
-              <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-[#c58a28]/15 text-[#8A5B21]">
-                {todayInfo.todayGanZhi}日
-              </span>
+  return (
+    <div className="w-full space-y-6 animate-fade-in">
+      {/* 当代东方岁时历书主卡 */}
+      <div className="song-card-framed p-6 sm:p-8">
+        {/* 顶部历头 */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-[#142321]/10">
+          <div className="flex items-start gap-4">
+            <span className="seal-vertical text-[11px] shrink-0 mt-0.5">今日值日</span>
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="px-3 py-0.5 rounded-lg bg-[#f7eedb] border border-[#b88228]/35 font-serif-sc font-black text-sm text-[#7d5318]">
+                  {todayInfo.todayGanZhi}日
+                </span>
+                <span className="text-sm font-serif text-[#4e615e] tnum">
+                  {todayInfo.dateStr}
+                </span>
+              </div>
+              <h3 className="text-xl sm:text-2xl font-bold font-serif-sc text-[#142321]">
+                今日天象总览：天地中和，{todayInfo.level}之象
+              </h3>
+              <p className="text-xs sm:text-sm text-[#4e615e] font-serif leading-relaxed">
+                {mingMajorStar
+                  ? `命主坐【${mingMajorStar}】：今日气场逢吉星护持，动静相宜，从容笃定。`
+                  : '适宜守正出奇，以温润之气协调人际，抓住突如其来的灵感顿悟。'}
+              </p>
             </div>
-            <h3 className="text-xl sm:text-2xl font-bold font-serif-sc text-[#1e2f34]">
-              今日天象总览：天地中和，{todayInfo.level}之象
-            </h3>
-            <p className="text-xs sm:text-sm text-[#52666a]">
-              {chart?.palaces.find((p) => p.name === '命宫')?.majorStars?.[0]?.name
-                ? `命主坐【${chart.palaces.find((p) => p.name === '命宫')?.majorStars?.[0]?.name}】：今日气场逢吉星护持，动静相宜，从容笃定。`
-                : '适宜守正出奇，以温润之气协调人际，抓住突如其来的灵感顿悟。'}
-            </p>
           </div>
 
-          <div className="flex items-center gap-4">
+          {/* 右侧运势仪表卡 */}
+          <div className="flex items-center gap-4 song-well px-5 py-3.5 shrink-0 self-start md:self-auto">
             <div className="text-right">
-              <span className="text-xs text-[#879397] block font-serif">今日运势指数</span>
-              <div className="flex items-baseline gap-1 justify-end">
-                <span className="text-3xl sm:text-4xl font-black font-serif-sc text-[#176f63]">
+              <span className="text-[11px] text-[#82918e] block font-serif">今日运势指数</span>
+              <div className="flex items-baseline gap-1 justify-end mt-0.5">
+                <span className="text-3xl sm:text-4xl font-black font-serif-sc tnum text-[#155a50]">
                   {todayInfo.score}
                 </span>
-                <span className="text-xs font-bold text-[#8A5B21]">/ 100</span>
+                <span className="text-xs font-bold text-[#7d5318] tnum">/ 100</span>
               </div>
             </div>
-            <div className="px-4 py-2 rounded-2xl bg-[#176f63]/10 border border-[#176f63]/20 text-center">
-              <span className="text-xs text-[#55736b] block">综合定性</span>
-              <span className="text-base font-serif-sc font-bold text-[#176f63]">
+            <div className="h-10 w-px bg-[#142321]/10" />
+            <div className="px-3.5 py-2 rounded-xl bg-[#155a50] text-white text-center shadow-xs">
+              <span className="text-[10px] text-white/75 block font-serif">综合定性</span>
+              <span className="text-base font-serif-sc font-bold text-[#f0d59c]">
                 {todayInfo.level}
               </span>
             </div>
           </div>
         </div>
 
-        {/* 吉凶方位与流日四化 */}
+        {/* 中段：吉神罗盘与流日四化四柱阵列 */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 my-6">
-          <div className="p-4 rounded-2xl bg-[#f7f1e7]/60 border border-[#dcd3c1]/60">
-            <p className="text-xs text-[#879397] font-semibold">今日吉方</p>
-            <p className="text-base font-serif-sc font-bold text-[#1e2f34] mt-1">
+          <div className="song-well p-4 border-t-2 border-t-[#b88228]">
+            <p className="text-xs text-[#82918e] font-serif">今日吉方</p>
+            <p className="text-base font-serif-sc font-bold text-[#142321] mt-1">
               {todayInfo.luckyDirection}
             </p>
-            <p className="text-[11px] text-[#52666a] mt-0.5">利商务洽谈与外出</p>
+            <p className="text-[11px] text-[#60726f] mt-1 font-serif">利商务洽谈与出行方位</p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#f7f1e7]/60 border border-[#dcd3c1]/60">
-            <p className="text-xs text-[#879397] font-semibold">喜神幸运色</p>
-            <p className="text-base font-serif-sc font-bold text-[#1e2f34] mt-1">
+          <div className="song-well p-4 border-t-2 border-t-[#155a50]/60">
+            <p className="text-xs text-[#82918e] font-serif">喜神幸运色</p>
+            <p className="text-base font-serif-sc font-bold text-[#142321] mt-1">
               {todayInfo.luckyColor}
             </p>
-            <p className="text-[11px] text-[#52666a] mt-0.5">提升个人气场与从容感</p>
+            <p className="text-[11px] text-[#60726f] mt-1 font-serif">调和气场与从容专注度</p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#f7f1e7]/60 border border-[#dcd3c1]/60">
-            <p className="text-xs text-[#879397] font-semibold">流日化禄</p>
-            <p className="text-base font-serif-sc font-bold text-[#176f63] mt-1">
+          <div className="song-well p-4 border-t-2 border-t-[#155a50]">
+            <p className="text-xs text-[#82918e] font-serif">流日化禄</p>
+            <p className="text-base font-serif-sc font-bold text-[#155a50] mt-1">
               ✦ {todayInfo.todaySihua.lu}
             </p>
-            <p className="text-[11px] text-[#52666a] mt-0.5">财帛通达与机缘眷顾</p>
+            <p className="text-[11px] text-[#60726f] mt-1 font-serif">财帛通达与机缘眷顾</p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#f7f1e7]/60 border border-[#dcd3c1]/60">
-            <p className="text-xs text-[#879397] font-semibold">流日化忌 (慎)</p>
-            <p className="text-base font-serif-sc font-bold text-[#c0392b] mt-1">
-              ⚠ {todayInfo.todaySihua.ji}
+          <div className="song-well p-4 border-t-2 border-t-[#b83b2b]">
+            <p className="text-xs text-[#82918e] font-serif">流日化忌（慎）</p>
+            <p className="text-base font-serif-sc font-bold text-[#b83b2b] mt-1">
+              {todayInfo.todaySihua.ji}
             </p>
-            <p className="text-[11px] text-[#52666a] mt-0.5">此领域需保持谨严戒骄</p>
+            <p className="text-[11px] text-[#60726f] mt-1 font-serif">此领域需保持谨严戒骄</p>
           </div>
         </div>
 
-        {/* 宜忌对照榜 */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+        {/* 下段：朱翠对仗宜忌木刻榜 */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-1">
           {/* 宜 */}
-          <div className="p-5 rounded-2xl bg-[#176f63]/5 border border-[#176f63]/20 space-y-2.5">
-            <div className="flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-[#176f63] text-white text-xs flex items-center justify-center font-bold">
+          <div className="p-5 rounded-2xl bg-[#155a50]/6 border border-[#155a50]/20 space-y-3">
+            <div className="flex items-center gap-2.5 pb-2 border-b border-[#155a50]/12">
+              <span className="w-6 h-6 rounded-lg bg-[#155a50] text-white text-xs flex items-center justify-center font-serif-sc font-bold">
                 宜
               </span>
-              <h4 className="font-serif-sc font-bold text-sm text-[#176f63]">
-                今日顺应之道 (Recommended)
+              <h4 className="font-serif-sc font-bold text-sm text-[#155a50]">
+                今日顺应之道 · Recommended
               </h4>
             </div>
-            <ul className="space-y-2 text-xs sm:text-sm text-[#1e2f34] pt-1">
+            <ul className="space-y-2 text-xs sm:text-sm text-[#142321] font-serif">
               {todayInfo.dos.map((item, i) => (
-                <li key={i} className="flex items-start gap-2">
-                  <span className="text-[#176f63] font-bold">✓</span>
+                <li key={i} className="flex items-start gap-2.5">
+                  <span className="text-[#155a50] font-bold">✓</span>
                   <span>{item}</span>
                 </li>
               ))}
@@ -222,19 +210,19 @@ export function DailyFortune() {
           </div>
 
           {/* 忌 */}
-          <div className="p-5 rounded-2xl bg-[#c0392b]/5 border border-[#c0392b]/20 space-y-2.5">
-            <div className="flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-[#c0392b] text-white text-xs flex items-center justify-center font-bold">
+          <div className="p-5 rounded-2xl bg-[#b83b2b]/5 border border-[#b83b2b]/20 space-y-3">
+            <div className="flex items-center gap-2.5 pb-2 border-b border-[#b83b2b]/12">
+              <span className="w-6 h-6 rounded-lg bg-[#b83b2b] text-white text-xs flex items-center justify-center font-serif-sc font-bold">
                 忌
               </span>
-              <h4 className="font-serif-sc font-bold text-sm text-[#c0392b]">
-                今日避坑防范 (Avoid)
+              <h4 className="font-serif-sc font-bold text-sm text-[#b83b2b]">
+                今日避坑防范 · Avoid
               </h4>
             </div>
-            <ul className="space-y-2 text-xs sm:text-sm text-[#1e2f34] pt-1">
+            <ul className="space-y-2 text-xs sm:text-sm text-[#142321] font-serif">
               {todayInfo.donts.map((item, i) => (
-                <li key={i} className="flex items-start gap-2">
-                  <span className="text-[#c0392b] font-bold">✗</span>
+                <li key={i} className="flex items-start gap-2.5">
+                  <span className="text-[#b83b2b] font-bold">✕</span>
                   <span>{item}</span>
                 </li>
               ))}
@@ -243,38 +231,83 @@ export function DailyFortune() {
         </div>
       </div>
 
-      {/* 十二时辰流变时轴 */}
-      <div className="bg-white/90 backdrop-blur-md rounded-3xl border border-[#dcd3c1] p-6 sm:p-8 shadow-sm space-y-4">
-        <div className="flex items-center justify-between">
-          <h3 className="text-lg font-bold font-serif-sc text-[#1e2f34]">
-            十二时辰节律流转 (Hourly Energy Flow)
-          </h3>
-          <span className="text-xs text-[#879397]">点击时辰查看具体吉凶指引</span>
+      {/* 十二时辰可视化能量流转图谱 */}
+      <div className="song-card p-6 sm:p-7 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#142321]/10">
+          <div className="flex items-center gap-2.5">
+            <span className="xuanji-seal text-xs">时辰节律</span>
+            <h3 className="text-base sm:text-lg font-bold font-serif-sc text-[#142321]">
+              十二时辰能量流转图谱
+            </h3>
+          </div>
+          <span className="text-xs text-[#82918e] font-serif">
+            点击任意时辰查看具体行止详批
+          </span>
         </div>
 
-        {/* 12时辰胶囊横向流 */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 lg:grid-cols-12 gap-2">
+        {/* 12 时辰能量高度柱矩阵 */}
+        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-12 gap-2.5">
           {todayInfo.shichenScores.map((sc, i) => {
             const isSelected = selectedShichen === i
+            // 将分数 60-95 映射为 35%-100% 视觉高度
+            const heightPct = Math.max(35, Math.min(100, Math.round(((sc.score - 55) / 42) * 100)))
+            const barColor = isSelected
+              ? 'bg-[#f0d59c]'
+              : sc.status === '吉'
+              ? 'bg-[#155a50]'
+              : sc.status === '平'
+              ? 'bg-[#b88228]'
+              : 'bg-[#82918e]/65'
+
             return (
               <button
                 key={i}
+                type="button"
                 onClick={() => setSelectedShichen(i)}
                 className={`
-                  p-2.5 rounded-xl border text-center transition-all duration-150
+                  p-2.5 rounded-2xl border text-center transition-all duration-150 flex flex-col items-center cursor-pointer
                   ${isSelected
-                    ? 'bg-[#176f63] text-white border-[#176f63] shadow-sm'
-                    : 'bg-[#f7f1e7]/60 border-[#dcd3c1] hover:bg-white text-[#1e2f34]'
+                    ? 'bg-[#155a50] text-white border-[#155a50] shadow-sm -translate-y-0.5'
+                    : 'bg-[#fcfbf7] border-[#142321]/10 hover:border-[#155a50]/45 text-[#142321]'
                   }
                 `}
               >
                 <p className="text-xs font-bold font-serif-sc">{sc.name}</p>
-                <p className={`text-[11px] mt-1 font-mono font-bold ${isSelected ? 'text-[#f5e6c5]' : sc.score >= 80 ? 'text-[#176f63]' : 'text-[#879397]'}`}>
-                  {sc.score}分
+
+                {/* 能量柱槽 */}
+                <div
+                  className={`w-2.5 h-11 rounded-full my-2 flex items-end overflow-hidden ${
+                    isSelected ? 'bg-white/20' : 'bg-[#efe8da]'
+                  }`}
+                >
+                  <div
+                    className={`w-full rounded-full transition-all duration-300 ${barColor}`}
+                    style={{ height: `${heightPct}%` }}
+                  />
+                </div>
+
+                <p
+                  className={`text-[11px] font-mono tnum font-bold ${
+                    isSelected
+                      ? 'text-[#f0d59c]'
+                      : sc.score >= 80
+                      ? 'text-[#155a50]'
+                      : 'text-[#60726f]'
+                  }`}
+                >
+                  {sc.score}
                 </p>
-                <span className={`text-[10px] px-1.5 py-0.2 rounded mt-1 inline-block ${
-                  isSelected ? 'bg-white/20 text-white' : sc.status === '吉' ? 'bg-[#176f63]/10 text-[#176f63]' : 'bg-[#dcd3c1]/40 text-[#52666a]'
-                }`}>
+                <span
+                  className={`text-[10px] px-1.5 py-0.2 rounded mt-1 inline-block font-serif ${
+                    isSelected
+                      ? 'bg-white/20 text-white'
+                      : sc.status === '吉'
+                      ? 'bg-[#155a50]/10 text-[#155a50]'
+                      : sc.status === '平'
+                      ? 'bg-[#b88228]/14 text-[#7d5318]'
+                      : 'bg-[#142321]/8 text-[#60726f]'
+                  }`}
+                >
                   {sc.status}
                 </span>
               </button>
@@ -283,17 +316,17 @@ export function DailyFortune() {
         </div>
 
         {/* 选中时辰详情 */}
-        <div className="p-4 rounded-2xl bg-[#f7f1e7]/70 border border-[#dcd3c1]/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <span className="text-xs font-mono font-bold text-[#8A5B21] mr-2">
-              【{todayInfo.shichenScores[selectedShichen].shichen}】
+        <div className="p-4 song-well flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <span className="text-xs font-mono tnum font-bold px-2.5 py-1 rounded-lg bg-[#f7eedb] text-[#7d5318] border border-[#b88228]/30">
+              {todayInfo.shichenScores[selectedShichen].shichen}
             </span>
-            <span className="text-sm font-serif-sc text-[#1e2f34] font-semibold">
-              运势状态：{todayInfo.shichenScores[selectedShichen].status} ({todayInfo.shichenScores[selectedShichen].score}分)
+            <span className="text-sm font-serif-sc text-[#142321] font-bold tnum">
+              运势状态：{todayInfo.shichenScores[selectedShichen].status} · {todayInfo.shichenScores[selectedShichen].score}分
             </span>
           </div>
-          <p className="text-xs text-[#52666a]">
-            时辰行止指引：{todayInfo.shichenScores[selectedShichen].tip}
+          <p className="text-xs sm:text-sm text-[#4e615e] font-serif">
+            时辰行止指引：<strong className="text-[#155a50]">{todayInfo.shichenScores[selectedShichen].tip}</strong>
           </p>
         </div>
       </div>

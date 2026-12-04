@@ -20,7 +20,7 @@ import ReactECharts from 'echarts-for-react'
 
 export function MBTIAnalysisView() {
   const { chart, birthInfo, setChart, setBirthInfo } = useChartStore()
-  const { mbtiType, setMBTIResult, profiles, addGongde } = useProfileStore()
+  const { mbtiType, setMBTIResult, profiles } = useProfileStore()
   const { provider, providerSettings, enableThinking, enableWebSearch, searchApiKey } = useSettingsStore()
 
   const [showQuiz, setShowQuiz] = useState(false)
@@ -114,7 +114,6 @@ export function MBTIAnalysisView() {
       for await (const token of streamChat(config, messages)) {
         setAiAnalysis((prev) => prev + token)
       }
-      addGongde(10, '生成紫微×MBTI双维详批报告')
     } catch (e: any) {
       setAiAnalysis((prev) => prev + `\n\n[调用出错: ${e.message || '网络异常'}]`)
     } finally {
@@ -137,24 +136,24 @@ export function MBTIAnalysisView() {
       shape: 'polygon',
       splitNumber: 4,
       axisName: {
-        color: '#24453f',
+        color: '#142321',
         fontSize: 11,
         fontFamily: 'Noto Serif SC',
       },
       splitLine: {
         lineStyle: {
-          color: 'rgba(23, 111, 99, 0.15)',
+          color: 'rgba(21, 90, 80, 0.14)',
         },
       },
       splitArea: {
         show: true,
         areaStyle: {
-          color: ['rgba(247, 241, 231, 0.5)', 'rgba(255, 255, 255, 0.8)'],
+          color: ['rgba(239, 232, 218, 0.45)', 'rgba(252, 251, 247, 0.8)'],
         },
       },
       axisLine: {
         lineStyle: {
-          color: 'rgba(23, 111, 99, 0.2)',
+          color: 'rgba(21, 90, 80, 0.2)',
         },
       },
     },
@@ -174,14 +173,14 @@ export function MBTIAnalysisView() {
             ],
             name: analysis.dualTitle,
             itemStyle: {
-              color: '#176f63',
+              color: '#155a50',
             },
             areaStyle: {
-              color: 'rgba(23, 111, 99, 0.35)',
+              color: 'rgba(21, 90, 80, 0.28)',
             },
             lineStyle: {
               width: 2,
-              color: '#176f63',
+              color: '#155a50',
             },
           },
         ],
@@ -190,11 +189,11 @@ export function MBTIAnalysisView() {
   }
 
   return (
-    <div className="space-y-6 animate-fade-in max-w-5xl mx-auto">
+    <div className="space-y-6 animate-fade-in w-full">
       {/* 答题测评弹窗 */}
       {showQuiz && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+          className="fixed inset-0 z-50 bg-[#142321]/45 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
           onClick={() => setShowQuiz(false)}
         >
           <div onClick={(e) => e.stopPropagation()} className="w-full max-w-2xl">
@@ -210,24 +209,18 @@ export function MBTIAnalysisView() {
       )}
 
       {/* 顶栏主卡片：双维全息头衔 */}
-      <div
-        className="relative overflow-hidden rounded-3xl p-6 sm:p-8 border border-[#dcd3c1]"
-        style={{
-          background: 'linear-gradient(135deg, rgba(255,253,248,0.98) 0%, rgba(247,241,231,0.92) 100%)',
-          boxShadow: '0 16px 40px rgba(111,82,35,0.08)',
-        }}
-      >
+      <div className="song-card-framed p-6 sm:p-8">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div className="space-y-2.5 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="fusang-seal text-xs">全息合璧</span>
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#176f63]/10 text-[#176f63] font-semibold font-serif">
+              <span className="xuanji-seal text-xs">全息合璧</span>
+              <span className="jade-badge text-xs px-2.5 py-0.5 font-serif">
                 命宫主星 · {majorStars.join(' ')}
               </span>
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#c58a28]/15 text-[#8A5B21] font-semibold font-mono">
+              <span className="gold-badge text-xs px-2.5 py-0.5 font-mono tnum">
                 MBTI · {activeMBTI}
               </span>
-              <span className={`text-xs px-2.5 py-0.5 rounded-full font-serif font-bold ${
+              <span className={`text-xs px-2.5 py-0.5 rounded-full font-serif font-bold tnum ${
                 analysis.resonanceType === 'resonance'
                   ? 'bg-emerald-100 text-emerald-800'
                   : analysis.resonanceType === 'complementary'
@@ -235,19 +228,19 @@ export function MBTIAnalysisView() {
                   : 'bg-rose-100 text-rose-800'
               }`}>
                 {analysis.resonanceType === 'resonance'
-                  ? '🌟 同频共振 · 天赋合一'
+                  ? '同频共振 · 天赋合一'
                   : analysis.resonanceType === 'complementary'
-                  ? '⚡ 阴阳互济 · 奇兵破局'
-                  : '🗡️ 刀锋张力 · 潜能磨砺'
+                  ? '阴阳互济 · 奇兵破局'
+                  : '刀锋张力 · 潜能磨砺'
                 } ({analysis.resonanceScore}分)
               </span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black font-serif-sc text-[#1e2f34] tracking-tight">
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black font-serif-sc text-[#142321] tracking-tight">
               {analysis.dualTitle}
             </h1>
 
-            <p className="text-xs sm:text-sm text-[#52666a] font-serif leading-relaxed max-w-2xl">
+            <p className="text-xs sm:text-sm text-[#4e615e] font-serif leading-relaxed max-w-2xl">
               以东方中州派紫微星曜为潜意识灵魂原力，以西方认知心理学为现实决策利刃。
               {mbtiMeta.shortDesc}
             </p>
@@ -257,16 +250,16 @@ export function MBTIAnalysisView() {
           <div className="flex sm:flex-col gap-2 shrink-0">
             <button
               onClick={() => setShowQuiz(true)}
-              className="btn-fusang px-4 py-2.5 rounded-xl text-xs font-bold font-serif-sc shadow-xs flex items-center justify-center gap-1.5"
+              className="btn-xuanji px-4 py-2.5 rounded-xl text-xs font-bold font-serif-sc shadow-xs flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              <span>✍️ 重新测评 / 切换 MBTI</span>
+              <span>重新测评 / 切换 MBTI</span>
             </button>
             {!chart && (
               <button
                 onClick={handleLoadDefaultProfile}
-                className="px-4 py-2 rounded-xl text-xs font-serif bg-white border border-[#dcd3c1] text-[#176f63] hover:bg-[#f7f1e7] transition-colors"
+                className="px-4 py-2 rounded-xl text-xs font-serif bg-white border border-[#142321]/12 text-[#155a50] hover:bg-[#f3ecdf] transition-colors cursor-pointer"
               >
-                ✦ 载入默认档案命盘
+                载入默认档案命盘
               </button>
             )}
           </div>
@@ -275,14 +268,13 @@ export function MBTIAnalysisView() {
 
       {/* 未排盘温馨提示横幅 */}
       {!chart && (
-        <div className="p-4 rounded-2xl bg-[#c58a28]/10 border border-[#c58a28]/30 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#8A5B21] font-serif">
+        <div className="p-4 rounded-2xl bg-[#b88228]/10 border border-[#b88228]/30 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#7d5318] font-serif">
           <div className="flex items-center gap-2">
-            <span className="text-base">💡</span>
             <span>当前系统尚未载入命盘生辰，已使用默认紫微星宿模型。载入您的专属生辰可获得更精确的命宫星辰全息解析！</span>
           </div>
           <button
             onClick={handleLoadDefaultProfile}
-            className="px-3 py-1.5 rounded-lg bg-[#c58a28] text-white font-bold hover:opacity-90 shrink-0"
+            className="px-3 py-1.5 rounded-lg bg-[#b88228] text-white font-bold hover:opacity-90 shrink-0 cursor-pointer"
           >
             一键载入本人命盘
           </button>
@@ -293,55 +285,55 @@ export function MBTIAnalysisView() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* 左侧：先天底色 vs 后天利刃 */}
         <div className="lg:col-span-7 space-y-4">
-          <div className="bg-white/95 backdrop-blur-md border border-[#dcd3c1] rounded-3xl p-6 shadow-xs space-y-4">
-            <div className="flex items-center gap-2 pb-2 border-b border-[#dcd3c1]/70">
-              <span className="fusang-seal text-xs">心命合璧</span>
-              <h3 className="font-serif-sc font-bold text-base text-[#1e2f34]">
-                先天命盘星耀 vs 后天认知心法
+          <div className="song-card p-6 space-y-4">
+            <div className="flex items-center gap-2.5 pb-2 border-b border-[#142321]/10">
+              <span className="xuanji-seal text-xs">心命合璧</span>
+              <h3 className="font-serif-sc font-bold text-base text-[#142321]">
+                先天命盘星曜 vs 后天认知心法
               </h3>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="p-4 rounded-2xl bg-[#176f63]/5 border border-[#176f63]/20 space-y-1.5">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#176f63] font-serif-sc">
-                  <span>🏛️ 先天命盘原力</span>
+              <div className="p-4 rounded-2xl bg-[#155a50]/6 border border-[#155a50]/20 space-y-1.5">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#155a50] font-serif-sc">
+                  <span>先天命盘原力</span>
                   <span className="font-mono">({majorStars.join(' ')})</span>
                 </div>
-                <p className="text-xs text-[#52666a] font-serif leading-relaxed">
+                <p className="text-xs text-[#4e615e] font-serif leading-relaxed">
                   {analysis.soulDuality.innateCore}
                 </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#c58a28]/10 border border-[#c58a28]/25 space-y-1.5">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#8A5B21] font-serif-sc">
-                  <span>⚔️ 后天认知兵刃</span>
+              <div className="p-4 rounded-2xl bg-[#b88228]/10 border border-[#b88228]/25 space-y-1.5">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#7d5318] font-serif-sc">
+                  <span>后天认知兵刃</span>
                   <span className="font-mono">({activeMBTI})</span>
                 </div>
-                <p className="text-xs text-[#52666a] font-serif leading-relaxed">
+                <p className="text-xs text-[#4e615e] font-serif leading-relaxed">
                   {analysis.soulDuality.acquiredBlade}
                 </p>
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-[#f7f1e7] border border-[#dcd3c1] text-xs text-[#52666a] font-serif leading-relaxed">
-              <strong className="text-[#1e2f34] block font-serif-sc mb-1">【双维共振综述】</strong>
+            <div className="p-4 song-well text-xs text-[#4e615e] font-serif leading-relaxed">
+              <strong className="text-[#142321] block font-serif-sc mb-1">【双维共振综述】</strong>
               {analysis.soulDuality.fusionOverview}
             </div>
           </div>
 
           {/* 优势放大区 */}
-          <div className="bg-white/95 backdrop-blur-md border border-[#dcd3c1] rounded-3xl p-6 shadow-xs space-y-3">
-            <div className="flex items-center gap-2 pb-2 border-b border-[#dcd3c1]/70">
-              <span className="fusang-seal text-xs">绝杀天赋</span>
-              <h3 className="font-serif-sc font-bold text-base text-[#1e2f34]">
+          <div className="song-card p-6 space-y-3">
+            <div className="flex items-center gap-2.5 pb-2 border-b border-[#142321]/10">
+              <span className="xuanji-seal text-xs">绝杀天赋</span>
+              <h3 className="font-serif-sc font-bold text-base text-[#142321]">
                 双重能量叠加优势区 (Superpowers)
               </h3>
             </div>
 
             <ul className="space-y-2">
               {analysis.superpowers.map((sp, idx) => (
-                <li key={idx} className="flex items-start gap-2.5 text-xs text-[#52666a] font-serif">
-                  <span className="text-[#176f63] font-bold mt-0.5">✦</span>
+                <li key={idx} className="flex items-start gap-2.5 text-xs text-[#4e615e] font-serif">
+                  <span className="text-[#155a50] font-bold mt-0.5">✦</span>
                   <span className="leading-relaxed">{sp}</span>
                 </li>
               ))}
@@ -350,33 +342,33 @@ export function MBTIAnalysisView() {
         </div>
 
         {/* 右侧：六极能量雷达图 */}
-        <div className="lg:col-span-5 bg-white/95 backdrop-blur-md border border-[#dcd3c1] rounded-3xl p-6 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between pb-2 border-b border-[#dcd3c1]/70">
-            <div className="flex items-center gap-2">
-              <span className="fusang-seal text-xs">六极气数</span>
-              <h3 className="font-serif-sc font-bold text-base text-[#1e2f34]">
+        <div className="lg:col-span-5 song-card p-6 flex flex-col justify-between">
+          <div className="flex items-center justify-between pb-2 border-b border-[#142321]/10">
+            <div className="flex items-center gap-2.5">
+              <span className="xuanji-seal text-xs">六极气数</span>
+              <h3 className="font-serif-sc font-bold text-base text-[#142321]">
                 命理与认知复合能量雷达
               </h3>
             </div>
-            <span className="text-[10px] text-[#789087] font-serif">双因子融合算法</span>
+            <span className="text-[10px] text-[#82918e] font-serif">双因子融合算法</span>
           </div>
 
           <div className="w-full h-64 sm:h-72">
             <ReactECharts option={radarOption} style={{ width: '100%', height: '100%' }} />
           </div>
 
-          <div className="pt-2 border-t border-[#dcd3c1]/70 grid grid-cols-3 gap-2 text-center text-[11px] text-[#52666a] font-serif">
+          <div className="pt-2 border-t border-[#142321]/10 grid grid-cols-3 gap-2 text-center text-[11px] text-[#4e615e] font-serif">
             <div>
-              <span className="block text-[#789087]">战略</span>
-              <strong className="text-sm font-mono text-[#176f63]">{analysis.radar.strategy}</strong>
+              <span className="block text-[#82918e]">战略</span>
+              <strong className="text-sm font-mono tnum text-[#155a50]">{analysis.radar.strategy}</strong>
             </div>
             <div>
-              <span className="block text-[#789087]">执行</span>
-              <strong className="text-sm font-mono text-[#176f63]">{analysis.radar.execution}</strong>
+              <span className="block text-[#82918e]">执行</span>
+              <strong className="text-sm font-mono tnum text-[#155a50]">{analysis.radar.execution}</strong>
             </div>
             <div>
-              <span className="block text-[#789087]">逆商</span>
-              <strong className="text-sm font-mono text-[#176f63]">{analysis.radar.resilience}</strong>
+              <span className="block text-[#82918e]">逆商</span>
+              <strong className="text-sm font-mono tnum text-[#155a50]">{analysis.radar.resilience}</strong>
             </div>
           </div>
         </div>
@@ -385,71 +377,71 @@ export function MBTIAnalysisView() {
       {/* 深度四象限洞察：内耗警报、职场生态、人际姻缘 */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* 1. 内耗警报与阴影救赎 */}
-        <div className="bg-white/95 backdrop-blur-md border border-[#dcd3c1] rounded-3xl p-5 shadow-xs space-y-3">
+        <div className="song-card p-5 space-y-3">
           <div className="flex items-center gap-2">
-            <span className="w-6 h-6 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center text-xs font-bold">
+            <span className="w-6 h-6 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center text-xs font-serif-sc font-bold">
               警
             </span>
-            <h4 className="font-serif-sc font-bold text-sm text-[#1e2f34]">
+            <h4 className="font-serif-sc font-bold text-sm text-[#142321]">
               内在张力与内耗警报
             </h4>
           </div>
-          <div className="space-y-2 text-xs text-[#52666a] font-serif leading-relaxed">
-            <p className="p-3 rounded-xl bg-rose-50/70 border border-rose-100 text-rose-900">
+          <div className="space-y-2 text-xs text-[#4e615e] font-serif leading-relaxed">
+            <p className="p-3 rounded-xl bg-rose-50/75 border border-rose-100 text-rose-900">
               {analysis.blindspots.alarm}
             </p>
             <p className="pt-1">
-              <strong className="text-[#1e2f34] block font-serif-sc mb-0.5">破局锦囊：</strong>
+              <strong className="text-[#142321] block font-serif-sc mb-0.5">破局锦囊：</strong>
               {analysis.blindspots.advice}
             </p>
           </div>
         </div>
 
         {/* 2. 天命职场生态位 */}
-        <div className="bg-white/95 backdrop-blur-md border border-[#dcd3c1] rounded-3xl p-5 shadow-xs space-y-3">
+        <div className="song-card p-5 space-y-3">
           <div className="flex items-center gap-2">
-            <span className="w-6 h-6 rounded-lg bg-[#176f63]/15 text-[#176f63] flex items-center justify-center text-xs font-bold">
+            <span className="w-6 h-6 rounded-lg bg-[#155a50]/15 text-[#155a50] flex items-center justify-center text-xs font-serif-sc font-bold">
               位
             </span>
-            <h4 className="font-serif-sc font-bold text-sm text-[#1e2f34]">
+            <h4 className="font-serif-sc font-bold text-sm text-[#142321]">
               天命职场与财富生态位
             </h4>
           </div>
-          <div className="space-y-2 text-xs text-[#52666a] font-serif leading-relaxed">
+          <div className="space-y-2 text-xs text-[#4e615e] font-serif leading-relaxed">
             <p>
-              <strong className="text-[#1e2f34] block font-serif-sc mb-0.5">最佳角色：</strong>
+              <strong className="text-[#142321] block font-serif-sc mb-0.5">最佳角色：</strong>
               {analysis.careerNiche.bestRole}
             </p>
             <p>
-              <strong className="text-[#1e2f34] block font-serif-sc mb-0.5">核心护城河：</strong>
+              <strong className="text-[#142321] block font-serif-sc mb-0.5">核心护城河：</strong>
               {analysis.careerNiche.keyAdvantage}
             </p>
-            <p className="p-2.5 rounded-xl bg-[#f7f1e7] text-[#8A5B21]">
+            <p className="p-2.5 rounded-xl bg-[#f3ecdf] text-[#7d5318]">
               <strong>避坑：</strong> {analysis.careerNiche.avoidTrap}
             </p>
           </div>
         </div>
 
         {/* 3. 亲密关系磁场 */}
-        <div className="bg-white/95 backdrop-blur-md border border-[#dcd3c1] rounded-3xl p-5 shadow-xs space-y-3">
+        <div className="song-card p-5 space-y-3">
           <div className="flex items-center gap-2">
-            <span className="w-6 h-6 rounded-lg bg-[#c58a28]/20 text-[#8A5B21] flex items-center justify-center text-xs font-bold">
+            <span className="w-6 h-6 rounded-lg bg-[#b88228]/20 text-[#7d5318] flex items-center justify-center text-xs font-serif-sc font-bold">
               缘
             </span>
-            <h4 className="font-serif-sc font-bold text-sm text-[#1e2f34]">
+            <h4 className="font-serif-sc font-bold text-sm text-[#142321]">
               亲密关系与神仙搭档
             </h4>
           </div>
-          <div className="space-y-2 text-xs text-[#52666a] font-serif leading-relaxed">
+          <div className="space-y-2 text-xs text-[#4e615e] font-serif leading-relaxed">
             <p>{analysis.relationshipInsight.chemistry}</p>
-            <div className="p-2.5 rounded-xl bg-[#c58a28]/10 border border-[#c58a28]/20 space-y-1">
+            <div className="p-2.5 rounded-xl bg-[#b88228]/10 border border-[#b88228]/25 space-y-1">
               <div>
-                <span className="text-[#8A5B21] font-bold">最佳宿命搭档星曜：</span>
-                <span className="text-[#1e2f34] font-semibold">{analysis.relationshipInsight.idealPartnerStar}</span>
+                <span className="text-[#7d5318] font-bold">最佳宿命搭档星曜：</span>
+                <span className="text-[#142321] font-semibold">{analysis.relationshipInsight.idealPartnerStar}</span>
               </div>
               <div>
-                <span className="text-[#8A5B21] font-bold">互补心智型格：</span>
-                <span className="text-[#1e2f34] font-mono font-semibold">{analysis.relationshipInsight.idealPartnerMBTI}</span>
+                <span className="text-[#7d5318] font-bold">互补心智型格：</span>
+                <span className="text-[#142321] font-mono font-semibold">{analysis.relationshipInsight.idealPartnerMBTI}</span>
               </div>
             </div>
           </div>
@@ -457,16 +449,16 @@ export function MBTIAnalysisView() {
       </div>
 
       {/* AI 深度详批召唤板块 */}
-      <div className="bg-white/95 backdrop-blur-md border border-[#dcd3c1] rounded-3xl p-6 sm:p-8 shadow-md space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-[#dcd3c1]/70">
+      <div className="song-card p-6 sm:p-8 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-[#142321]/10">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               <span className="xuanji-seal text-xs">AI 宗师批注</span>
-              <h3 className="font-serif-sc font-bold text-lg text-[#1e2f34]">
+              <h3 className="font-serif-sc font-bold text-lg text-[#142321]">
                 玄机大模型 ·【紫微 × {activeMBTI}】全息千字定制详批
               </h3>
             </div>
-            <p className="text-xs text-[#789087] font-serif mt-0.5">
+            <p className="text-xs text-[#60726f] font-serif mt-0.5">
               深度串联十二宫星曜、四化转合与荣格认知心理学，由玄机智能云端专线推演
             </p>
           </div>
@@ -474,7 +466,7 @@ export function MBTIAnalysisView() {
           <button
             disabled={isGenerating}
             onClick={handleGenerateAIReport}
-            className="btn-fusang px-5 py-2.5 rounded-xl text-xs font-bold font-serif-sc shadow-sm shrink-0 flex items-center justify-center gap-2"
+            className="btn-xuanji px-5 py-2.5 rounded-xl text-xs font-bold font-serif-sc shadow-sm shrink-0 flex items-center justify-center gap-2 cursor-pointer"
           >
             {isGenerating ? (
               <>
@@ -483,7 +475,7 @@ export function MBTIAnalysisView() {
               </>
             ) : (
               <>
-                <span>✦ 召唤千字详批 (功德+10)</span>
+                <span>✦ 召唤千字全息详批</span>
               </>
             )}
           </button>
@@ -491,11 +483,11 @@ export function MBTIAnalysisView() {
 
         {/* AI 输出内容区 */}
         {aiAnalysis ? (
-          <div className="p-5 sm:p-6 rounded-2xl bg-[#f7f1e7]/80 border border-[#dcd3c1] text-xs sm:text-sm text-[#24453f] leading-relaxed font-serif whitespace-pre-line shadow-inner max-h-[500px] overflow-y-auto custom-scrollbar">
+          <div className="p-5 sm:p-6 song-well text-xs sm:text-sm text-[#142321] leading-relaxed font-serif whitespace-pre-line max-h-[500px] overflow-y-auto custom-scrollbar">
             {aiAnalysis}
           </div>
         ) : (
-          <div className="text-center py-8 text-xs text-[#879397] font-serif bg-[#f7f1e7]/40 rounded-2xl border border-dashed border-[#dcd3c1]">
+          <div className="text-center py-8 text-xs text-[#82918e] font-serif song-well border border-dashed border-[#142321]/15">
             <p>点击上方按钮，AI 导师将为您把脉星盘主星、四化与 MBTI 四维，推演千字命运心法批注。</p>
           </div>
         )}

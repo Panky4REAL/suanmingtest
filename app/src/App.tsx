@@ -1,12 +1,12 @@
 /* ============================================================
-   玄机 (XuanJi) - 核心应用架构
-   精简专注版 (三大核心模块)：
-   1. 🎱 彩票 (官方分位走势大表、算法规律推荐、周易互动起卦)
-   2. 🎭 原型 (160种命运分身原型画像、MBTI全息分析、分身AI实时对话)
-   3. 📅 时运指南 (每日流日吉凶宜忌、当年大运流年四化)
+   玄机 (XuanJi) - 宋韵天工 · 东方现代排印馆主架构
+   废除传统侧边栏，采用「天枢悬浮顶栏 + 移动端底部灵枢坞」：
+   1. 彩票 (官方走势大表、算法规律推荐、周易互动起卦)
+   2. 原型 (160种命运分身典藏、MBTI全息共振、分身问策室)
+   3. 时运指南 (当代岁时历书、流年岁君天象卷轴)
    ============================================================ */
 
-import { useState } from 'react'
+import { useState, useMemo, type ReactNode } from 'react'
 import { BirthForm } from '@/components/BirthForm'
 import { SettingsPanel } from '@/components/SettingsPanel'
 import { YearlyFortune, DailyFortune } from '@/components/fortune'
@@ -15,37 +15,150 @@ import { DestinyChat } from '@/components/chat'
 import { MBTIAnalysisView } from '@/components/mbti'
 import { LotteryView } from '@/components/lottery'
 import { useChartStore } from '@/stores'
-import { generateChart, type BirthInfo } from '@/lib/astro'
+import { generateChart, hourToShichen, type BirthInfo } from '@/lib/astro'
 
 export type TabType = 'lottery' | 'avatar' | 'fortune'
+
+/* ------------------------------------------------------------
+   定制东方线性 SVG 图标集 (取代系统 Emoji，凸显宋韵精致质感)
+   ------------------------------------------------------------ */
+
+function IconAstrolabeLogo() {
+  return (
+    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="4.5" strokeDasharray="2 2" />
+      <path d="M12 2v4M12 18v4M2 12h4M18 12h4" strokeLinecap="round" />
+      <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
+function IconLotteryOrbit() {
+  return (
+    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M7.5 14.5c2.2-3.5 6.8-3.5 9 0" />
+      <circle cx="10" cy="9.5" r="1" fill="currentColor" stroke="none" />
+      <circle cx="14.5" cy="9.5" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
+function IconArchetypePrism() {
+  return (
+    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <polygon points="12 3 20 8.5 17 19.5 7 19.5 4 8.5" />
+      <circle cx="12" cy="12" r="2.2" />
+    </svg>
+  )
+}
+
+function IconSundialCompass() {
+  return (
+    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7v5l3.5 2" />
+      <path d="M12 2v1.5M12 20.5V22M2 12h1.5M20.5 12H22" />
+    </svg>
+  )
+}
+
+function IconSettingsGear() {
+  return (
+    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09c-.658.003-1.25.396-1.51 1Z" />
+    </svg>
+  )
+}
+
+function IconStarSpark() {
+  return (
+    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 3l1.9 5.5L19.5 10l-5.6 1.5L12 17l-1.9-5.5L4.5 10l5.6-1.5L12 3z" />
+    </svg>
+  )
+}
+
+function IconResonance() {
+  return (
+    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="9.5" cy="12" r="5.5" />
+      <circle cx="14.5" cy="12" r="5.5" />
+    </svg>
+  )
+}
+
+function IconChatScroll() {
+  return (
+    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 1 1 18 0Z" />
+    </svg>
+  )
+}
 
 const NAV_ITEMS: Array<{
   key: TabType
   label: string
-  sublabel: string
-  icon: string
-  badge?: string
+  code: string
+  renderIcon: () => ReactNode
 }> = [
-  { key: 'lottery', label: '彩票', sublabel: 'Lottery & Trends', icon: '🎱', badge: '走势' },
-  { key: 'avatar', label: '原型', sublabel: 'Mind & Archetype', icon: '🎭', badge: '全息' },
-  { key: 'fortune', label: '时运指南', sublabel: 'Daily & Yearly', icon: '📅', badge: '时运' },
+  { key: 'lottery', label: '彩票', code: '01', renderIcon: () => <IconLotteryOrbit /> },
+  { key: 'avatar', label: '原型', code: '02', renderIcon: () => <IconArchetypePrism /> },
+  { key: 'fortune', label: '时运指南', code: '03', renderIcon: () => <IconSundialCompass /> },
 ]
 
 export default function App() {
   const { chart, birthInfo, clear, setBirthInfo, setChart } = useChartStore()
 
-  // 核心一级导航：三大核心功能，默认直接进入彩票模块
+  // 核心一级导航：三大核心殿堂，默认直接进入彩票
   const [activeTab, setActiveTab] = useState<TabType>('lottery')
 
-  // 子功能状态
+  // 子功能切换状态
   const [avatarSubTab, setAvatarSubTab] = useState<'persona' | 'mbti' | 'chat'>('persona')
   const [fortuneSubTab, setFortuneSubTab] = useState<'daily' | 'yearly'>('daily')
 
-  // 全局弹窗
+  // 全局弹窗控制
+  const [showBirthModal, setShowBirthModal] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
   const [showFAQ, setShowFAQ] = useState(false)
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+
+  // 实时干支与当前时辰微历
+  const microCalendar = useMemo(() => {
+    const now = new Date()
+    const y = now.getFullYear()
+    const m = now.getMonth() + 1
+    const d = now.getDate()
+    const h = now.getHours()
+    const tianGan = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸']
+    const diZhi = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥']
+    const daySeed = y * 365 + m * 31 + d
+    const ganZhi = `${tianGan[(daySeed + 6) % 10]}${diZhi[(daySeed + 2) % 12]}`
+    const shichen = hourToShichen(h)
+    return {
+      dateText: `${m}月${d}日`,
+      ganZhi,
+      shichen,
+    }
+  }, [])
+
+  // 当前已排命盘主星摘要
+  const chartSummary = useMemo(() => {
+    if (!chart || !birthInfo) return null
+    const mingPalace = chart.palaces.find((p) => p.name === '命宫')
+    const majorStars = mingPalace?.majorStars?.map((s) => s.name).join(' · ') || '紫微'
+    const shenPalace = chart.palaces.find((p) => p.isBodyPalace)?.name || '身宫'
+    const dateCode = `${birthInfo.year}.${String(birthInfo.month).padStart(2, '0')}.${String(birthInfo.day).padStart(2, '0')}`
+    return {
+      genderLabel: birthInfo.gender === 'male' ? '乾造' : '坤造',
+      majorStars,
+      shenPalace,
+      bureau: chart.fiveElementsClass || '五行局',
+      dateCode,
+      chineseDate: chart.chineseDate,
+    }
+  }, [chart, birthInfo])
 
   // 免输入一键体验示例案例
   const handleQuickLoadSample = () => {
@@ -58,419 +171,430 @@ export default function App() {
     }
   }
 
-  return (
-    <div className="min-h-screen flex bg-[#f4eddf] text-[#1e2f34] overflow-x-hidden font-sans selection:bg-[#176f63]/20">
-      {/* 宣纸水墨背景光晕 */}
-      <div className="fixed inset-0 da-parchment-texture pointer-events-none opacity-60 z-0" />
-      <div className="fixed -top-24 -left-24 w-96 h-96 ink-wash-circle bg-[#176f63]/10 z-0" />
-      <div className="fixed top-1/3 -right-24 w-80 h-80 ink-wash-circle bg-[#c58a28]/10 z-0" />
+  // 本命星盘速览条 (在「原型」与「时运指南」已立盘后共享呈现)
+  const renderNatalStatusBar = () => {
+    if (!chartSummary) return null
+    return (
+      <div className="song-card px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 text-xs">
+          <span className="xuanji-seal text-[11px]">{chartSummary.genderLabel}</span>
+          <span className="font-serif-sc font-bold text-sm text-[#142321]">
+            命宫 · {chartSummary.majorStars}
+          </span>
+          <span className="text-[#142321]/20 hidden sm:inline">|</span>
+          <span className="jade-badge px-2.5 py-0.5 text-[11px] font-serif-sc">
+            {chartSummary.bureau}
+          </span>
+          <span className="gold-badge px-2.5 py-0.5 text-[11px] font-serif-sc">
+            身居{chartSummary.shenPalace}
+          </span>
+          <span className="text-[#60726f] font-mono tnum text-[11px] hidden md:inline">
+            {chartSummary.dateCode} · {chartSummary.chineseDate}
+          </span>
+        </div>
 
-      {/* ============================================================
-         左侧边栏 (Desktop Sidebar) - 三大核心导航
-         ============================================================ */}
-      <aside
-        className={`
-          hidden md:flex flex-col shrink-0 z-30 h-screen sticky top-0
-          border-r border-[#176f63]/16 transition-all duration-200
-          ${sidebarCollapsed ? 'w-[72px]' : 'w-[230px]'}
-        `}
-        style={{
-          background: 'linear-gradient(180deg, #e6f1eb 0%, #f7f1e7 52%, #f6e6d8 100%)',
-          boxShadow: 'inset -1px 0 0 rgba(23,111,99,0.12), 18px 0 60px rgba(133,92,46,0.06)',
-        }}
-      >
-        {/* 顶部 Logo 与品牌标 */}
-        <div className="relative border-b border-[#176f63]/15 px-3 py-4 group">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
-            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-            className="absolute top-3.5 right-2 z-10 flex h-6 w-6 items-center justify-center rounded-full border border-[#176f63]/20 bg-[#fffdf8]/80 text-[#55736b] hover:text-[#176f63] hover:border-[#176f63] transition-colors cursor-pointer"
-            title={sidebarCollapsed ? '展开边栏' : '收起边栏'}
+            onClick={() => setShowBirthModal(true)}
+            className="px-3 py-1.5 rounded-xl bg-[#f3ecdf] hover:bg-[#e9dfcc] border border-[#142321]/10 text-xs font-serif-sc font-semibold text-[#155a50] transition-colors cursor-pointer"
           >
-            <svg className={`w-3.5 h-3.5 transition-transform ${sidebarCollapsed ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
+            更换生辰
           </button>
-
-          <div className={`flex items-center ${sidebarCollapsed ? 'justify-center' : 'gap-2.5'}`}>
-            <div className="w-10 h-10 rounded-2xl bg-[#176f63] border border-[#176f63]/25 flex items-center justify-center shadow-xs shrink-0 text-white">
-              <span className="font-serif-sc font-black text-xl">玄</span>
-            </div>
-
-            {!sidebarCollapsed && (
-              <div className="flex flex-col min-w-0">
-                <span className="text-sm font-bold font-serif-sc tracking-tight text-[#24453f] truncate">
-                  玄机
-                </span>
-                <span className="text-[10px] text-[#6d8980] tracking-wider uppercase font-serif truncate">
-                  XuanJi · 易数与命理
-                </span>
-              </div>
-            )}
-          </div>
+          <button
+            type="button"
+            onClick={clear}
+            className="px-3 py-1.5 rounded-xl bg-white hover:bg-[#b83b2b]/8 border border-[#142321]/10 text-xs font-serif text-[#60726f] hover:text-[#b83b2b] transition-colors cursor-pointer"
+          >
+            清空重排
+          </button>
         </div>
+      </div>
+    )
+  }
 
-        {/* 核心三大导航菜单 */}
-        <nav className="flex-1 overflow-y-auto p-2 space-y-1.5 custom-scrollbar">
-          {NAV_ITEMS.map((item) => {
-            const isActive = activeTab === item.key
-            return (
-              <button
-                key={item.key}
-                onClick={() => setActiveTab(item.key)}
-                className={`
-                  w-full flex items-center gap-2.5 px-3 py-3.5 rounded-xl text-left transition-all duration-150 relative cursor-pointer
-                  ${isActive
-                    ? 'bg-[#176f63] text-white shadow-sm font-medium'
-                    : 'text-[#55736b] hover:bg-white/60 hover:text-[#24453f]'
-                  }
-                  ${sidebarCollapsed ? 'justify-center px-2' : ''}
-                `}
-                title={sidebarCollapsed ? item.label : undefined}
-              >
-                <span className="text-xl shrink-0">{item.icon}</span>
-                {!sidebarCollapsed && (
-                  <div className="flex-1 flex items-center justify-between min-w-0">
-                    <div className="flex flex-col min-w-0">
-                      <span className="text-[14px] font-serif-sc tracking-wide truncate font-bold">
-                        {item.label}
-                      </span>
-                      <span className={`text-[10px] font-mono truncate ${isActive ? 'text-white/80' : 'text-[#879397]'}`}>
-                        {item.sublabel}
-                      </span>
-                    </div>
-                    {item.badge && (
-                      <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                        isActive ? 'bg-white/25 text-white' : 'bg-[#c58a28]/15 text-[#8A5B21]'
-                      }`}>
-                        {item.badge}
-                      </span>
-                    )}
-                  </div>
-                )}
-              </button>
-            )
-          })}
-        </nav>
-
-        {/* 底部设置偏好与说明 */}
-        <div className="p-3 border-t border-[#176f63]/15">
-          {!sidebarCollapsed ? (
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setShowSettings(true)}
-                className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-white/70 hover:bg-white text-xs font-serif-sc text-[#24453f] border border-[#dcd3c1] transition-all cursor-pointer shadow-2xs"
-                title="系统偏好设置"
-              >
-                <span>⚙️</span>
-                <span>设置偏好</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowFAQ(true)}
-                className="flex items-center justify-center py-2 px-3 rounded-xl bg-white/70 hover:bg-white text-xs font-serif-sc text-[#55736b] border border-[#dcd3c1] transition-all cursor-pointer shadow-2xs"
-                title="常见说明"
-              >
-                FAQ
-              </button>
-            </div>
-          ) : (
-            <div className="flex flex-col items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setShowSettings(true)}
-                className="w-9 h-9 rounded-xl bg-white/70 hover:bg-white text-xs text-[#24453f] border border-[#dcd3c1] flex items-center justify-center transition-all cursor-pointer shadow-2xs"
-                title="系统偏好设置"
-              >
-                ⚙️
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowFAQ(true)}
-                className="w-9 h-9 rounded-xl bg-white/70 hover:bg-white text-[11px] font-bold text-[#55736b] border border-[#dcd3c1] flex items-center justify-center transition-all cursor-pointer shadow-2xs"
-                title="常见说明"
-              >
-                ?
-              </button>
-            </div>
-          )}
-        </div>
-      </aside>
+  return (
+    <div className="min-h-screen flex flex-col bg-[#f6f1e7] text-[#142321] overflow-x-hidden font-sans selection:bg-[#155a50]/20 relative">
+      {/* 澄心宣纸微肌理与天光晕染 */}
+      <div className="fixed inset-0 almanac-grain pointer-events-none z-0" />
+      <div className="fixed inset-0 song-grid-bg pointer-events-none opacity-65 z-0" />
+      <div className="fixed -top-28 -left-24 w-[420px] h-[420px] ink-wash-circle bg-[#155a50]/10 z-0" />
+      <div className="fixed top-1/3 -right-28 w-[360px] h-[360px] ink-wash-circle bg-[#b88228]/10 z-0" />
 
       {/* ============================================================
-         移动端抽屉遮罩与侧边栏
+         天枢悬浮顶栏 (Sticky Heavenly Pivot Top Pavilion)
          ============================================================ */}
-      {mobileMenuOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs md:hidden"
-          onClick={() => setMobileMenuOpen(false)}
-        >
-          <div
-            className="w-64 h-full p-4 flex flex-col space-y-3"
-            style={{
-              background: 'linear-gradient(180deg, #e6f1eb 0%, #f7f1e7 52%, #f6e6d8 100%)',
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between pb-3 border-b border-[#176f63]/20">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-[#176f63] border border-[#176f63]/25 flex items-center justify-center text-white font-serif-sc font-black">
-                  玄
-                </div>
-                <span className="font-serif-sc font-bold text-sm text-[#24453f]">玄机</span>
+      <header className="sticky top-0 z-30 backdrop-blur-xl bg-[#fcfbf7]/88 border-b border-[#142321]/10 shadow-[0_6px_24px_-12px_rgba(48,38,20,0.12)]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+          {/* 左侧：浑天方印徽标 + 实时干支微历 */}
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setActiveTab('lottery')}
+              className="flex items-center gap-2.5 group cursor-pointer text-left"
+            >
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#17675b] to-[#0e4038] text-[#f6f1e7] flex items-center justify-center shadow-xs border border-[#d6b26e]/30 group-hover:scale-[1.03] transition-transform shrink-0">
+                <IconAstrolabeLogo />
               </div>
-              <button
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-7 h-7 rounded-full bg-white/70 text-[#52666a] flex items-center justify-center text-xs cursor-pointer"
-              >
-                ✕
-              </button>
-            </div>
+              <div className="flex flex-col leading-none">
+                <div className="flex items-center gap-1.5">
+                  <span className="font-serif-sc font-black text-base tracking-wide text-[#142321]">
+                    玄机
+                  </span>
+                  <span className="text-[10px] font-serif-da uppercase tracking-widest text-[#82918e] hidden sm:inline">
+                    XuanJi
+                  </span>
+                </div>
+                <span className="text-[10px] text-[#60726f] font-serif mt-0.5 hidden sm:inline">
+                  数理走势 · 原型时运
+                </span>
+              </div>
+            </button>
 
-            <nav className="flex-1 overflow-y-auto space-y-1.5">
-              {NAV_ITEMS.map((item) => (
+            <div className="hidden lg:flex items-center gap-1.5 pl-3 ml-1 border-l border-[#142321]/10 text-[11px] font-serif text-[#4e615e] tnum">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#b88228]" />
+              <span>{microCalendar.dateText}</span>
+              <span className="text-[#155a50] font-bold">{microCalendar.ganZhi}日</span>
+              <span className="px-1.5 py-0.5 rounded bg-[#efe8da] text-[#7d5318] font-serif-sc text-[10px]">
+                {microCalendar.shichen}
+              </span>
+            </div>
+          </div>
+
+          {/* 中央：三大殿堂核心分段切换坞 (桌面端) */}
+          <nav
+            aria-label="核心模块"
+            className="hidden md:flex items-center p-1 rounded-2xl bg-[#efe8da]/80 border border-[#142321]/8 shadow-inner"
+          >
+            {NAV_ITEMS.map((item) => {
+              const isActive = activeTab === item.key
+              return (
                 <button
                   key={item.key}
-                  onClick={() => {
-                    setActiveTab(item.key)
-                    setMobileMenuOpen(false)
-                  }}
+                  type="button"
+                  onClick={() => setActiveTab(item.key)}
                   className={`
-                    w-full flex items-center gap-3 px-3 py-3 rounded-xl text-left text-sm font-serif-sc cursor-pointer
-                    ${activeTab === item.key ? 'bg-[#176f63] text-white font-bold' : 'text-[#55736b] hover:bg-white/50'}
+                    flex items-center gap-2 px-4 lg:px-5 py-1.5 rounded-xl text-xs lg:text-sm font-serif-sc transition-all duration-200 cursor-pointer
+                    ${isActive
+                      ? 'bg-[#155a50] text-white font-bold shadow-[0_4px_12px_-2px_rgba(21,90,80,0.4)]'
+                      : 'text-[#4e615e] hover:text-[#142321] hover:bg-white/60 font-medium'
+                    }
                   `}
                 >
-                  <span className="text-lg">{item.icon}</span>
+                  <span className={isActive ? 'text-[#f0d59c]' : 'text-[#155a50]/75'}>
+                    {item.renderIcon()}
+                  </span>
                   <span>{item.label}</span>
+                  <span
+                    className={`text-[10px] font-mono tnum hidden lg:inline ${
+                      isActive ? 'text-white/65' : 'text-[#82918e]'
+                    }`}
+                  >
+                    {item.code}
+                  </span>
                 </button>
-              ))}
-            </nav>
+              )
+            })}
+          </nav>
 
-            <div className="pt-2 border-t border-[#176f63]/20 flex gap-2">
+          {/* 右侧：本命灵枢胶囊 + 说明与设置 */}
+          <div className="flex items-center gap-2 shrink-0">
+            {chartSummary ? (
               <button
-                onClick={() => {
-                  setShowSettings(true)
-                  setMobileMenuOpen(false)
-                }}
-                className="flex-1 py-2 rounded-xl bg-white text-xs font-serif-sc text-[#24453f] border border-[#dcd3c1] flex items-center justify-center gap-1 cursor-pointer"
+                type="button"
+                onClick={() => setShowBirthModal(true)}
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#155a50]/25 hover:border-[#155a50] text-xs text-[#142321] shadow-2xs transition-all cursor-pointer"
+                title="点击修改或切换排盘生辰"
               >
-                ⚙️ 设置偏好
+                <span className="w-2 h-2 rounded-full bg-[#155a50]" />
+                <span className="font-serif-sc font-bold text-[#155a50]">
+                  {chartSummary.genderLabel}
+                </span>
+                <span className="hidden sm:inline font-serif text-[#4e615e] max-w-[90px] truncate">
+                  {chartSummary.majorStars}
+                </span>
+                <span className="font-mono tnum text-[11px] text-[#82918e] hidden md:inline">
+                  {chartSummary.dateCode}
+                </span>
               </button>
+            ) : (
               <button
-                onClick={() => {
-                  setShowFAQ(true)
-                  setMobileMenuOpen(false)
-                }}
-                className="flex-1 py-2 rounded-xl bg-white text-xs font-serif-sc text-[#55736b] border border-[#dcd3c1] flex items-center justify-center gap-1 cursor-pointer"
+                type="button"
+                onClick={() => setShowBirthModal(true)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-serif-sc font-bold border border-[#b88228]/45 bg-[#f7eedb]/85 text-[#7d5318] hover:bg-[#b88228] hover:text-white transition-all shadow-2xs cursor-pointer"
               >
-                FAQ 说明
+                <IconStarSpark />
+                <span>立盘定象</span>
               </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setShowFAQ(true)}
+              className="px-2.5 py-1.5 rounded-xl text-xs font-serif-sc text-[#4e615e] hover:text-[#155a50] hover:bg-[#efe8da]/70 transition-colors cursor-pointer"
+              title="使用说明与算法原理"
+            >
+              说明
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowSettings(true)}
+              className="w-8 h-8 rounded-xl border border-[#142321]/12 bg-white hover:border-[#155a50] text-[#4e615e] hover:text-[#155a50] flex items-center justify-center transition-colors cursor-pointer shadow-2xs"
+              title="系统偏好设置"
+              aria-label="系统偏好设置"
+            >
+              <IconSettingsGear />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* ============================================================
+         主内容舞台 (100% 释放横向视宽)
+         ============================================================ */}
+      <main className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 md:pb-12">
+        {/* 1. 彩票模块 */}
+        {activeTab === 'lottery' && (
+          <div className="space-y-6 animate-fade-in">
+            <LotteryView />
+          </div>
+        )}
+
+        {/* 2. 原型模块 */}
+        {activeTab === 'avatar' && (
+          !chart ? (
+            <div className="py-4 sm:py-8">
+              <BirthForm onQuickLoadSample={handleQuickLoadSample} />
             </div>
+          ) : (
+            <div className="space-y-5 animate-fade-in">
+              {renderNatalStatusBar()}
+
+              {/* 三段式子模块切换 */}
+              <div className="flex items-center justify-center">
+                <div className="p-1.5 rounded-2xl bg-[#fcfbf7]/90 border border-[#142321]/10 shadow-2xs flex items-center gap-1.5 flex-wrap justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setAvatarSubTab('persona')}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-xl font-serif-sc text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                      avatarSubTab === 'persona'
+                        ? 'bg-[#155a50] text-white shadow-xs'
+                        : 'text-[#4e615e] hover:text-[#142321] hover:bg-[#efe8da]/60'
+                    }`}
+                  >
+                    <IconStarSpark />
+                    <span>命运原型</span>
+                    <span
+                      className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono tnum ${
+                        avatarSubTab === 'persona'
+                          ? 'bg-white/20 text-white'
+                          : 'bg-[#155a50]/10 text-[#155a50]'
+                      }`}
+                    >
+                      160格
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setAvatarSubTab('mbti')}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-xl font-serif-sc text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                      avatarSubTab === 'mbti'
+                        ? 'bg-[#155a50] text-white shadow-xs'
+                        : 'text-[#4e615e] hover:text-[#142321] hover:bg-[#efe8da]/60'
+                    }`}
+                  >
+                    <IconResonance />
+                    <span>MBTI×全息</span>
+                    <span
+                      className={`text-[10px] px-1.5 py-0.2 rounded-full font-serif ${
+                        avatarSubTab === 'mbti'
+                          ? 'bg-[#d6b26e] text-[#142321] font-bold'
+                          : 'bg-[#b88228]/15 text-[#7d5318]'
+                      }`}
+                    >
+                      共振
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setAvatarSubTab('chat')}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-xl font-serif-sc text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                      avatarSubTab === 'chat'
+                        ? 'bg-[#155a50] text-white shadow-xs'
+                        : 'text-[#4e615e] hover:text-[#142321] hover:bg-[#efe8da]/60'
+                    }`}
+                  >
+                    <IconChatScroll />
+                    <span>分身问策</span>
+                    <span
+                      className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
+                        avatarSubTab === 'chat'
+                          ? 'bg-white/20 text-white'
+                          : 'bg-[#155a50]/10 text-[#155a50]'
+                      }`}
+                    >
+                      AI
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              {avatarSubTab === 'persona' && <DestinyAvatar />}
+              {avatarSubTab === 'mbti' && <MBTIAnalysisView />}
+              {avatarSubTab === 'chat' && <DestinyChat />}
+            </div>
+          )
+        )}
+
+        {/* 3. 时运指南模块 */}
+        {activeTab === 'fortune' && (
+          !chart ? (
+            <div className="py-4 sm:py-8">
+              <BirthForm onQuickLoadSample={handleQuickLoadSample} />
+            </div>
+          ) : (
+            <div className="space-y-5 animate-fade-in">
+              {renderNatalStatusBar()}
+
+              {/* 二段式子模块切换 */}
+              <div className="flex items-center justify-center">
+                <div className="p-1.5 rounded-2xl bg-[#fcfbf7]/90 border border-[#142321]/10 shadow-2xs flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setFortuneSubTab('daily')}
+                    className={`flex items-center gap-2 px-5 py-2 rounded-xl font-serif-sc text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                      fortuneSubTab === 'daily'
+                        ? 'bg-[#155a50] text-white shadow-xs'
+                        : 'text-[#4e615e] hover:text-[#142321] hover:bg-[#efe8da]/60'
+                    }`}
+                  >
+                    <IconSundialCompass />
+                    <span>今日岁时</span>
+                    <span
+                      className={`text-[10px] px-1.5 py-0.2 rounded-full font-serif ${
+                        fortuneSubTab === 'daily'
+                          ? 'bg-white/20 text-white'
+                          : 'bg-[#155a50]/10 text-[#155a50]'
+                      }`}
+                    >
+                      流日
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setFortuneSubTab('yearly')}
+                    className={`flex items-center gap-2 px-5 py-2 rounded-xl font-serif-sc text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                      fortuneSubTab === 'yearly'
+                        ? 'bg-[#155a50] text-white shadow-xs'
+                        : 'text-[#4e615e] hover:text-[#142321] hover:bg-[#efe8da]/60'
+                    }`}
+                  >
+                    <IconStarSpark />
+                    <span>流年岁君</span>
+                    <span
+                      className={`text-[10px] px-1.5 py-0.2 rounded-full font-serif ${
+                        fortuneSubTab === 'yearly'
+                          ? 'bg-[#d6b26e] text-[#142321] font-bold'
+                          : 'bg-[#b88228]/15 text-[#7d5318]'
+                      }`}
+                    >
+                      大运
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              {fortuneSubTab === 'daily' && <DailyFortune />}
+              {fortuneSubTab === 'yearly' && <YearlyFortune />}
+            </div>
+          )
+        )}
+      </main>
+
+      {/* ============================================================
+         极简宋韵页脚落款 (Colophon)
+         ============================================================ */}
+      <footer className="hidden md:block relative z-10 border-t border-[#142321]/8 bg-[#f3ecdf]/65 py-4 px-6">
+        <div className="max-w-7xl mx-auto flex items-center justify-between text-[11px] font-serif text-[#82918e]">
+          <span>玄机 · 宋韵数理与紫微全息观象台</span>
+          <span>所有命盘推演均在本地浏览器安全运算</span>
+        </div>
+      </footer>
+
+      {/* ============================================================
+         移动端底部灵枢悬浮坞 (Mobile Bottom Dock)
+         ============================================================ */}
+      <nav
+        aria-label="移动端主导航"
+        className="md:hidden fixed bottom-3 inset-x-3 z-40 rounded-2xl bg-[#fcfbf7]/92 backdrop-blur-xl border border-[#142321]/12 shadow-[0_12px_32px_rgba(20,35,33,0.16)] p-1.5 grid grid-cols-3 gap-1"
+      >
+        {NAV_ITEMS.map((item) => {
+          const isActive = activeTab === item.key
+          return (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => setActiveTab(item.key)}
+              className={`
+                flex flex-col items-center justify-center py-2 rounded-xl transition-all cursor-pointer
+                ${isActive
+                  ? 'bg-[#155a50] text-white font-bold shadow-xs'
+                  : 'text-[#4e615e] hover:bg-[#efe8da]/60'
+                }
+              `}
+            >
+              <span className={isActive ? 'text-[#f0d59c]' : 'text-[#155a50]'}>
+                {item.renderIcon()}
+              </span>
+              <span className="text-[11px] font-serif-sc mt-1">{item.label}</span>
+            </button>
+          )
+        })}
+      </nav>
+
+      {/* ============================================================
+         本命灵枢 · 快速立盘与更换生辰弹窗
+         ============================================================ */}
+      {showBirthModal && (
+        <div
+          className="fixed inset-0 z-50 bg-[#142321]/45 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in overflow-y-auto"
+          onClick={() => setShowBirthModal(false)}
+        >
+          <div
+            className="w-full max-w-xl relative my-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setShowBirthModal(false)}
+              className="absolute top-5 right-5 z-20 w-8 h-8 rounded-full bg-[#efe8da] text-[#4e615e] hover:bg-[#dcd3c1] flex items-center justify-center text-xs font-bold cursor-pointer"
+              aria-label="关闭排盘弹窗"
+            >
+              ✕
+            </button>
+            <BirthForm
+              compact
+              onSuccess={() => {
+                setShowBirthModal(false)
+                if (activeTab === 'lottery') {
+                  setActiveTab('avatar')
+                }
+              }}
+            />
           </div>
         </div>
       )}
 
       {/* ============================================================
-         主视窗容器
-         ============================================================ */}
-      <div className="flex-1 flex flex-col min-w-0 min-h-screen z-10">
-        {/* 顶部状态栏 Header */}
-        <header className="sticky top-0 z-20 backdrop-blur-md bg-[#f7f1e7]/85 border-b border-[#dcd3c1] px-4 sm:px-8 py-2.5 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            {/* 移动端汉堡菜单按钮 */}
-            <button
-              onClick={() => setMobileMenuOpen(true)}
-              className="md:hidden flex h-8 w-8 items-center justify-center rounded-xl border border-[#dcd3c1] bg-white text-[#24453f] cursor-pointer"
-              aria-label="打开菜单"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-            </button>
-
-            {/* 当前页面标题与动态标语 */}
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-serif-sc font-bold text-base sm:text-lg text-[#1e2f34]">
-                  {activeTab === 'lottery' && '彩票 · 官方走势与灵机推演'}
-                  {activeTab === 'avatar' && (avatarSubTab === 'persona' ? '原型 · 命运人格与气场画像' : avatarSubTab === 'mbti' ? '原型 · MBTI全息共振' : '原型 · 分身AI对话解惑')}
-                  {activeTab === 'fortune' && (fortuneSubTab === 'daily' ? '时运指南 · 每日流日吉凶宜忌' : '时运指南 · 年度大运四化吉凶')}
-                </span>
-                <span className="text-[10px] text-[#879397] font-serif hidden sm:inline-block">
-                  · 玄机 AI 全息推演
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* 状态指示与快捷操作 */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            {birthInfo ? (
-              <div className="flex items-center gap-2 bg-white/80 border border-[#dcd3c1] px-3 py-1 rounded-full text-xs text-[#52666a]">
-                <span className="w-2 h-2 rounded-full bg-[#176f63]" />
-                <span className="font-mono">{birthInfo.year}年{birthInfo.month}月{birthInfo.day}日</span>
-                <button
-                  onClick={clear}
-                  className="ml-1 text-[11px] text-[#176f63] font-semibold hover:underline cursor-pointer"
-                >
-                  重新排盘
-                </button>
-              </div>
-            ) : (
-              <button
-                onClick={handleQuickLoadSample}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-serif border border-[#c58a28]/40 bg-[#c58a28]/10 text-[#8A5B21] hover:bg-[#c58a28]/20 transition-colors cursor-pointer"
-              >
-                <span>✦ 体验经典示例盘</span>
-              </button>
-            )}
-
-            <button
-              onClick={() => setShowFAQ(true)}
-              className="px-2.5 py-1 rounded-lg text-xs font-serif text-[#52666a] hover:text-[#176f63] hover:bg-white/60 transition-colors cursor-pointer"
-              title="帮助与说明"
-            >
-              FAQ
-            </button>
-
-            <button
-              onClick={() => setShowSettings(true)}
-              className="w-8 h-8 rounded-full border border-[#dcd3c1] bg-white flex items-center justify-center text-xs text-[#52666a] hover:text-[#176f63] hover:border-[#176f63] transition-colors cursor-pointer"
-              title="偏好设置"
-            >
-              ⚙️
-            </button>
-          </div>
-        </header>
-
-        {/* 主内容区域 */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 pb-20 md:pb-8 max-w-7xl mx-auto w-full">
-          {/* ============================================================
-             1. 彩票 (包含分位走势大表、算法规律推荐、周易互动起卦)
-             ============================================================ */}
-          {activeTab === 'lottery' && (
-            <div className="space-y-6 animate-fade-in">
-              <LotteryView />
-            </div>
-          )}
-
-          {/* ============================================================
-             2. 原型 (包含命运原型、MBTI全息分析、分身AI对话)
-             ============================================================ */}
-          {activeTab === 'avatar' && (
-            !chart ? (
-              <div className="flex flex-col items-center justify-center min-h-[65vh]">
-                <BirthForm onQuickLoadSample={handleQuickLoadSample} />
-              </div>
-            ) : (
-              <div className="space-y-6 animate-fade-in">
-                {/* 顶部三段式子导航 */}
-                <div className="flex items-center justify-center">
-                  <div className="p-1 rounded-2xl bg-white/80 border border-[#dcd3c1] shadow-2xs flex items-center gap-1.5">
-                    <button
-                      onClick={() => setAvatarSubTab('persona')}
-                      className={`flex items-center gap-1.5 px-4 py-2 rounded-xl font-serif-sc text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                        avatarSubTab === 'persona'
-                          ? 'bg-[#176f63] text-white shadow-xs'
-                          : 'text-[#55736b] hover:text-[#1e2f34] hover:bg-black/5'
-                      }`}
-                    >
-                      <span>🎭</span>
-                      <span>命运原型</span>
-                      <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-white/20 font-mono">160种</span>
-                    </button>
-
-                    <button
-                      onClick={() => setAvatarSubTab('mbti')}
-                      className={`flex items-center gap-1.5 px-4 py-2 rounded-xl font-serif-sc text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                        avatarSubTab === 'mbti'
-                          ? 'bg-[#176f63] text-white shadow-xs'
-                          : 'text-[#55736b] hover:text-[#1e2f34] hover:bg-black/5'
-                      }`}
-                    >
-                      <span>🧠</span>
-                      <span>MBTI×全息</span>
-                      <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-[#c58a28] text-white font-mono">共振</span>
-                    </button>
-
-                    <button
-                      onClick={() => setAvatarSubTab('chat')}
-                      className={`flex items-center gap-1.5 px-4 py-2 rounded-xl font-serif-sc text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                        avatarSubTab === 'chat'
-                          ? 'bg-[#176f63] text-white shadow-xs'
-                          : 'text-[#55736b] hover:text-[#1e2f34] hover:bg-black/5'
-                      }`}
-                    >
-                      <span>💬</span>
-                      <span>分身对话</span>
-                      <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-[#176f63]/20 text-[#176f63] font-mono">AI</span>
-                    </button>
-                  </div>
-                </div>
-
-                {avatarSubTab === 'persona' && <DestinyAvatar />}
-                {avatarSubTab === 'mbti' && <MBTIAnalysisView />}
-                {avatarSubTab === 'chat' && <DestinyChat />}
-              </div>
-            )
-          )}
-
-          {/* ============================================================
-             3. 时运指南 (包含每日流日吉凶宜忌、年度大运四化)
-             ============================================================ */}
-          {activeTab === 'fortune' && (
-            !chart ? (
-              <div className="flex flex-col items-center justify-center min-h-[65vh]">
-                <BirthForm onQuickLoadSample={handleQuickLoadSample} />
-              </div>
-            ) : (
-              <div className="space-y-6 animate-fade-in">
-                {/* 顶部二段式时运子导航 */}
-                <div className="flex items-center justify-center">
-                  <div className="p-1 rounded-2xl bg-white/80 border border-[#dcd3c1] shadow-2xs flex items-center gap-1.5">
-                    <button
-                      onClick={() => setFortuneSubTab('daily')}
-                      className={`flex items-center gap-1.5 px-4 py-2 rounded-xl font-serif-sc text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                        fortuneSubTab === 'daily'
-                          ? 'bg-[#176f63] text-white shadow-xs'
-                          : 'text-[#55736b] hover:text-[#1e2f34] hover:bg-black/5'
-                      }`}
-                    >
-                      <span>📅</span>
-                      <span>每日流日</span>
-                      <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-[#176f63]/20 text-[#176f63] font-mono">今日</span>
-                    </button>
-
-                    <button
-                      onClick={() => setFortuneSubTab('yearly')}
-                      className={`flex items-center gap-1.5 px-4 py-2 rounded-xl font-serif-sc text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                        fortuneSubTab === 'yearly'
-                          ? 'bg-[#176f63] text-white shadow-xs'
-                          : 'text-[#55736b] hover:text-[#1e2f34] hover:bg-black/5'
-                      }`}
-                    >
-                      <span>🌀</span>
-                      <span>年度大运</span>
-                      <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-[#c58a28] text-white font-mono">流年</span>
-                    </button>
-                  </div>
-                </div>
-
-                {fortuneSubTab === 'daily' && <DailyFortune />}
-                {fortuneSubTab === 'yearly' && <YearlyFortune />}
-              </div>
-            )
-          )}
-        </main>
-      </div>
-
-      {/* ============================================================
-         设置弹窗 (Settings Modal)
+         系统偏好设置弹窗
          ============================================================ */}
       {showSettings && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in"
+          className="fixed inset-0 z-50 bg-[#142321]/45 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in"
           onClick={(e) => e.target === e.currentTarget && setShowSettings(false)}
         >
           <div className="w-full max-w-md">
@@ -480,60 +604,70 @@ export default function App() {
       )}
 
       {/* ============================================================
-         FAQ 帮助与使用说明弹窗
+         FAQ 帮助与说明弹窗
          ============================================================ */}
       {showFAQ && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in"
+          className="fixed inset-0 z-50 bg-[#142321]/45 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in"
           onClick={() => setShowFAQ(false)}
         >
           <div
-            className="w-full max-w-lg bg-white/95 backdrop-blur-md border border-[#dcd3c1] rounded-3xl p-6 shadow-xl space-y-4 text-[#1e2f34]"
+            className="w-full max-w-lg song-card-framed p-6 sm:p-7 space-y-4 text-[#142321]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-2 border-b border-[#dcd3c1]/70">
-              <div className="flex items-center gap-2">
+            <div className="flex items-center justify-between pb-3 border-b border-[#142321]/10">
+              <div className="flex items-center gap-2.5">
                 <span className="xuanji-seal text-xs">玄机问答</span>
-                <h3 className="font-serif-sc font-bold text-lg">核心功能说明</h3>
+                <h3 className="font-serif-sc font-bold text-lg">核心功能与算法说明</h3>
               </div>
               <button
+                type="button"
                 onClick={() => setShowFAQ(false)}
-                className="w-7 h-7 rounded-full bg-[#f7f1e7] text-[#52666a] flex items-center justify-center text-xs hover:bg-[#dcd3c1] cursor-pointer"
+                className="w-7 h-7 rounded-full bg-[#efe8da] text-[#4e615e] flex items-center justify-center text-xs hover:bg-[#dcd3c1] cursor-pointer"
               >
                 ✕
               </button>
             </div>
 
-            <div className="space-y-3 text-xs sm:text-sm text-[#52666a] leading-relaxed font-serif max-h-[60vh] overflow-y-auto pr-1 custom-scrollbar">
-              <div>
-                <strong className="text-[#1e2f34] block font-serif-sc">Q1: 彩票走势模型与周易起卦是如何运作的？</strong>
-                <p className="mt-0.5">
-                  分位走势大表严密对接国家体彩与福彩官方每日真实开奖公告，提供行业级分位遗漏、平均遗漏、最大连出等四行统计模型；周易起卦则结合传统六爻掷钱、梅花易数报数与紫微灵签，兼顾科学大数据量化与传统易理互动。
+            <div className="space-y-3.5 text-xs sm:text-sm text-[#4e615e] leading-relaxed font-serif max-h-[60vh] overflow-y-auto pr-1 custom-scrollbar">
+              <div className="p-3.5 rounded-2xl song-well">
+                <strong className="text-[#142321] block font-serif-sc mb-1">
+                  Q1: 彩票走势模型与周易起卦是如何运作的？
+                </strong>
+                <p>
+                  分位走势大表直连国家体彩与福彩官方真实开奖公告，提供行业级遗漏、平均遗漏、最大连出等四行统计模型；周易起卦融合六爻掷钱、梅花易数报数与紫微灵签，兼具数理量化与东方仪式体验。
                 </p>
               </div>
-              <div>
-                <strong className="text-[#1e2f34] block font-serif-sc">Q2: 命运原型（160 种分身）是如何推演的？</strong>
-                <p className="mt-0.5">
-                  结合紫微斗数命宫十四主星庙旺利陷、三方四正格局与年干四化，映射出 160 种人格原型画像与六维能量雷达，并支持与心理学 MBTI 八维认知功能深度共振。
+              <div className="p-3.5 rounded-2xl song-well">
+                <strong className="text-[#142321] block font-serif-sc mb-1">
+                  Q2: 命运原型（160 种分身）与 MBTI 如何共振？
+                </strong>
+                <p>
+                  基于中州派紫微斗数命宫十四主星庙旺利陷与三方四正格局，提炼 160 种人格原型与六维能量雷达，并与 MBTI 认知功能栈进行双维全息映射。
                 </p>
               </div>
-              <div>
-                <strong className="text-[#1e2f34] block font-serif-sc">Q3: 时运指南如何推演流日与大运？</strong>
-                <p className="mt-0.5">
-                  时运指南根据您的命盘基准与当前真实公历/农历流日，测算流日禄权科忌、时辰吉凶宜忌与年度大运四化交汇，助您顺应天时规避风险。
+              <div className="p-3.5 rounded-2xl song-well">
+                <strong className="text-[#142321] block font-serif-sc mb-1">
+                  Q3: 时运指南如何推演每日流日与流年？
+                </strong>
+                <p>
+                  依据您的命盘基准与当前公历/农历干支流日，演算流日四化（禄权科忌）、十二时辰吉凶宜忌及年度大运叠宫走势，助您顺应天时进退。
                 </p>
               </div>
-              <div>
-                <strong className="text-[#1e2f34] block font-serif-sc">Q4: 出生时间需要换算阴历吗？</strong>
-                <p className="mt-0.5">
-                  不需要手动转换。输入公历阳历时间后，系统会自动精确换算农历太阴历、节气与晚子时换日规则，确保排盘准确无误。
+              <div className="p-3.5 rounded-2xl song-well">
+                <strong className="text-[#142321] block font-serif-sc mb-1">
+                  Q4: 生辰输入后数据是否安全？
+                </strong>
+                <p>
+                  系统输入公历后自动在本地浏览器完成太阴历与晚子时换算，您的个人生辰与排盘运算全程保存在本地沙盒中。
                 </p>
               </div>
             </div>
 
             <button
+              type="button"
               onClick={() => setShowFAQ(false)}
-              className="w-full btn-xuanji py-2.5 rounded-xl text-xs font-semibold cursor-pointer"
+              className="w-full btn-xuanji py-2.5 rounded-xl text-xs font-serif-sc font-bold cursor-pointer"
             >
               我知道了
             </button>
